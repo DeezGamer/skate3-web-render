@@ -41,7 +41,7 @@
   font: 13px/1.5 system-ui, sans-serif;
 }
 #game-control-status[hidden] { display: none; }
-#menu-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); overflow-y: auto; }
+#menu-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); overflow: hidden; }
 @media (max-width: 480px) {
   .game-controls { gap: 6px; }
   .game-control { padding: 9px 11px; font-size: 12px; }
