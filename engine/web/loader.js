@@ -407,7 +407,7 @@ async function main() {
     note.id = 'lastcrash';
     note.style.cssText = 'color:#ffa657;font-size:12px;margin-top:8px';
     note.textContent = describeCrumb(previousCrumb);
-    document.getElementById('panel').append(note);
+    document.querySelector('#overlay .loading-card').append(note);
     console.log(`SKATE_LAST_SESSION ${note.textContent}`);
   }
   let [core, mapBytes, wasmBytes] = await Promise.all([
@@ -477,6 +477,8 @@ async function main() {
   // main() has loaded everything synchronously; the render loop is running.
   overlay.hidden = true;
   document.getElementById('bevy').focus();
+  globalThis.SKATE_GAME_READY = true;
+  window.dispatchEvent(new Event('skate-ready'));
 }
 
 main().catch((e) => globalThis.skateFatal(String(e && e.stack || e)));
