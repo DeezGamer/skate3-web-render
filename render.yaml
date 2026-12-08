@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: skate3-web-render
+    runtime: static
+    repo: https://github.com/DeezGamer/skate3-web-render
+    branch: main
+    buildCommand: cp ATTRIBUTION.md docs/ATTRIBUTION.md
+    staticPublishPath: docs
+    headers:
+      - path: /skate3rust_bg.wasm
+        name: Content-Type
+        value: application/wasm
