@@ -1,4 +1,6 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
+import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=maker1';
+import { createView } from './park-view.js?v=maker1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -27,26 +29,42 @@ function escapeHTML(value) {
 function render() {
   if (!maps.length) return;
   const map = maps[active];
-  const title = mapTitle(map.name);
+  const title = map.title || mapTitle(map.name);
   const photo = mapPhoto(map.name);
   const preview = map.preview ?? photo?.src;
   document.documentElement.style.setProperty('--scene-image', preview ? `url("${preview}")` : 'none');
   const size = map.size < 1e6 ? Math.round(map.size / 1000) + ' KB' : (map.size / 1e6).toFixed(1) + ' MB';
-  const image = map.preview
+  const image = map.custom ? '<canvas class="park-photo" aria-label="Custom park preview"></canvas>' : map.preview
     ? `<img class="park-photo" src="${escapeHTML(map.preview)}" alt="${escapeHTML(title)} course layout"><span class="preview-shade"></span>`
     : mapPreview(map.name);
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.newPark ? '<span class="new-flag">New park</span>' : ''}
+      ${map.newPark ? '<span class="new-flag">Mega park</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
         <h2>${escapeHTML(title)}</h2>
         ${map.tagline ? `<p>${escapeHTML(map.tagline)}</p>` : ''}
       </div>
-      <p class="park-size">${size} <span>download</span></p>
+      <p class="park-size">${map.custom ? map.count+' pieces' : size+' <span>download</span>'}</p>
     </div>`;
+  const maker = document.getElementById('map-maker');
+  maker.href = './maker.html?v=maker1' + (map.custom ? '&id=' + map.custom : '');
+  maker.lastChild.textContent = map.custom ? 'Edit park' : 'Map maker';
+  start.disabled = false;
+  if (map.custom) {
+    try {
+      const park = readProject(map.custom);
+      const viewer = createView(slide.querySelector('canvas'));
+      viewer.fit(park);
+      viewer.draw(park);
+      if (!spawnCheck(park).ok) throw Error('Move the start flag in Edit park to play.');
+    } catch (error) {
+      slide.querySelector('.park-description p').textContent = error.message;
+      start.disabled = true;
+    }
+  }
   catalog.value = '';
   for (const button of featured.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.name === map.name));
@@ -58,8 +76,8 @@ function render() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `map-dot${index === active ? ' active' : ''}`;
-    button.setAttribute('aria-label', `Show ${mapTitle(item.name)}`);
-    button.title = mapTitle(item.name);
+    button.setAttribute('aria-label', `Show ${item.title || mapTitle(item.name)}`);
+    button.title = item.title || mapTitle(item.name);
     button.setAttribute('aria-current', index === active ? 'true' : 'false');
     button.addEventListener('click', () => choose(index));
     return button;
@@ -92,6 +110,7 @@ catalog.addEventListener('change', () => {
 start.addEventListener('click', () => {
   if (!maps.length) return;
   const map = maps[active];
+  if (map.custom) return location.assign(skateUrl(map.custom));
   if (typeof globalThis.skateSelectMap === 'function') {
     globalThis.skateSelectMap(map.name);
     return;
@@ -114,15 +133,27 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=mods1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=maker1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];
     if (!maps.length) throw new Error('The park catalog is empty.');
+    const params = new URLSearchParams(location.search);
+    const custom = params.get('room') ? [] : listProjects();
+    for (const park of custom) {
+      maps.push({name:'Custom_'+park.id,custom:park.id,title:park.title,count:park.count,size:0,
+        tagline:'Saved on this device · Solo play'});
+    }
     active = Math.max(0, maps.findIndex((map) => map.name === pack.default));
+    const requested = maps.findIndex(map => map.custom && map.custom === params.get('show'));
+    if (requested >= 0) active = requested;
     catalog.replaceChildren(new Option(`All ${maps.length} parks`, ''));
     catalog.options[0].disabled = true;
+    const group = document.createElement('optgroup');
+    group.label = 'My parks';
+    if (custom.length) catalog.append(group);
     maps.forEach((map, i) => {
+      if (map.custom) { group.append(new Option(map.title,String(i))); return; }
       catalog.add(new Option(mapTitle(map.name), String(i)));
       if (!map.newPark) return;
       const button = document.createElement('button');

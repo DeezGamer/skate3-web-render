@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  Cloudbreaker:[[33,64,-136],[-12,30,-37],68],
+  GlacierRun:[[10,40,-88],[-1,20,-34],73],
+  TidalLoop:[[32,28,-79],[0,12,-32],78],
+  VoltageCity:[[26,43,-72],[-7,20,-7],70],
   CanyonRush:[[16,31,-43],[-3,10,14],64],
   NeonBasin:[[18,18,-25],[0,2,0],72],
   SkylineGap:[[15,26,-53],[-3,8,0],67],

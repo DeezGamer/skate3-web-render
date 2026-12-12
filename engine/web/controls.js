@@ -87,11 +87,12 @@ function setPaused(value) {
 function openMenu() {
   if (dialog.open || pauseButton.disabled) return;
   const map = globalThis.SKATE_MAP_NAME;
-  document.getElementById('session-context').textContent = ready && map ? mapTitle(map)
+  document.getElementById('session-context').textContent = ready && map ? globalThis.SKATE_CUSTOM?.title || mapTitle(map)
     : online ? 'Online room' : 'Solo skating';
   document.getElementById('session-title').textContent = online ? 'Online session'
     : ready ? 'Paused' : 'Gameplay mods';
   document.getElementById('pause-actions').hidden = !ready;
+  document.getElementById('edit-park').hidden = !globalThis.SKATE_CUSTOM;
   document.getElementById('mod-settings').hidden = online;
   resume.textContent = online ? 'Back to game' : 'Resume';
   for (const input of switches) input.checked = activeMods().includes(input.value);
@@ -120,6 +121,9 @@ pauseButton.addEventListener('click', openMenu);
 resume.addEventListener('click', closeMenu);
 document.getElementById('dismiss-menu').addEventListener('click', closeMenu);
 document.getElementById('restart-park').addEventListener('click', () => location.reload());
+document.getElementById('edit-park').addEventListener('click', () => {
+  if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=maker1&id=' + globalThis.SKATE_CUSTOM.id);
+});
 document.getElementById('change-park').addEventListener('click', () => {
   const url = new URL(location.href);
   for (const name of ['map','smap','mapurl','local','teleport','args']) url.searchParams.delete(name);

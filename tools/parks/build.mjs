@@ -6,6 +6,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { summitRun, riverpipe, switchyard } from './courses.mjs';
 import { canyonRush, neonBasin, skylineGap, snakeRun } from './expansion.mjs';
+import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
@@ -46,10 +47,14 @@ for(const [make,label,fresh] of [
   [summitRun,'18 m roll-in · Double jump · Vert finish'],
   [switchyard,'Six-stair · Handrails · Twin hips'],
   [riverpipe,'Full pipe · Twin halfpipes · Riverside rails'],
-  [canyonRush,'30 m drop · Three launches · Desert bridge',true],
-  [neonBasin,'Night session · Deep bowl · Glowing coping',true],
-  [skylineGap,'Roof gaps · Bridge grinds · Lower street',true],
-  [snakeRun,'Banked S-turns · Forest descent · Vert finish',true],
+  [canyonRush,'30 m drop · Three launches · Desert bridge'],
+  [neonBasin,'Night session · Deep bowl · Glowing coping'],
+  [skylineGap,'Roof gaps · Bridge grinds · Lower street'],
+  [snakeRun,'Banked S-turns · Forest descent · Vert finish'],
+  [cloudbreaker,'68 m drop · Triple big air · Balloon valley',true],
+  [glacierRun,'54 m drop · Downhill halfpipe · Ice gates',true],
+  [tidalLoop,'46 m drop · 64 m full pipe · Pier jumps',true],
+  [voltageCity,'50 m drop · Three stair sets · Neon rails',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);

@@ -6,6 +6,7 @@ import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } f
 import { mapTitle } from './map-art.js';
 import { gameClock } from './game-clock.js?v=mods1';
 import { tuneSession } from './mods.js?v=mods1';
+import { localId, readProject, buildProject } from './park-model.js?v=maker1';
 
 const statusEl = document.getElementById('status');
 const barEl = document.getElementById('progress');
@@ -17,6 +18,8 @@ function status(text) {
   statusEl.textContent = text;
 }
 function returnToMenu() {
+  const customId = localId(new URLSearchParams(location.search).get('local'));
+  if (customId) { location.replace('./maker.html?v=maker1&id=' + customId); return; }
   const url = new URL(location.href);
   for (const name of ['map', 'smap', 'mapurl', 'local']) url.searchParams.delete(name);
   location.replace(`${url.pathname}${url.search}${url.hash}`);
@@ -167,12 +170,32 @@ async function externalMap(params, taken) {
     return { name: safeName(file, taken), label: `${file} (${url.host})`, key: `url-${await shortHash(url.href)}`, size: 0, url: url.href };
   }
   const local = params.get('local');
+  const projectId = localId(local);
+  if (projectId) {
+    if (params.get('room')) throw Error('Map maker parks are solo sessions.');
+    const project = readProject(projectId);
+    const park = buildProject(project);
+    const name = safeName('Workshop_' + projectId, taken);
+    park.name = name;
+    const data = park.encode();
+    globalThis.SKATE_CUSTOM = {id:projectId, title:project.title};
+    return {name, label:project.title, key:'maker-' + projectId, size:data.length, data};
+  }
   if (local) return { name: safeName(local, taken), label: `${local} (your file)`, key: 'local-map', size: 0, url: null };
   return null;
 }
 
 /** Download a map whose size may be unknown; checks that it is a .skate container. */
 async function fetchMap(map, cache, onBytes, onTotal) {
+  if (map.data) {
+    // Always rebuild from the saved design. An edit must never reuse a
+    // cached mesh from a previous play test of the same project.
+    const bytes = map.data;
+    delete map.data;
+    checkSkate(bytes, map.label);
+    onBytes(bytes.length);
+    return bytes;
+  }
   const key = `cache/${map.key}`;
   if (cache) {
     try {
@@ -374,7 +397,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=mods1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=maker1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.

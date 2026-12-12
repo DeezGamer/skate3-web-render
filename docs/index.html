@@ -85,7 +85,7 @@
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 </style>
-<link rel="stylesheet" href="./controls.css?v=mods1">
+<link rel="stylesheet" href="./controls.css?v=maker1">
 </head>
 <body>
 <div id="game-controls" class="game-controls" role="group" aria-label="Game controls">
@@ -113,6 +113,7 @@
     <button type="button" class="primary" id="resume-game">Resume</button>
     <button type="button" id="restart-park">Restart park</button>
     <button type="button" id="change-park">Change park</button>
+    <button type="button" id="edit-park" hidden>Edit this park</button>
   </div>
   <section id="mod-settings" aria-label="Gameplay mods">
     <div class="mod-heading"><h3>Solo mods</h3><button id="clear-mods" type="button">Reset all</button></div>
@@ -140,7 +141,7 @@
   <section class="selector" aria-labelledby="menu-title">
     <span class="eyebrow">PARK SELECT</span>
     <h1 id="menu-title">Choose your park</h1>
-    <nav id="new-parks" aria-label="New parks" hidden><span>New</span></nav>
+    <nav id="new-parks" aria-label="New parks" hidden><span>New mega parks</span></nav>
     <div class="carousel" aria-label="Park selection carousel">
       <button id="previous-map" class="arrow" type="button" aria-label="Previous park">‹</button>
       <article id="map-slide" class="arriving" aria-live="polite"></article>
@@ -151,6 +152,9 @@
       <div class="park-actions">
         <select id="park-list" aria-label="Browse all parks" disabled><option>All parks</option></select>
         <button id="start-game" type="button" disabled>Start skating</button>
+        <a id="map-maker" href="./maker.html?v=maker1">
+          <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l9-5 9 5-9 5zM2 11l9 5 9-5M2 15l9 5 9-5"/></svg>Map maker
+        </a>
       </div>
       <p class="input-note">Space to push &nbsp;·&nbsp; WASD to steer &nbsp;·&nbsp; Arrow keys for tricks &nbsp;·&nbsp; P to pause</p>
     </div>
@@ -173,8 +177,8 @@
 </section>
 <a id="mapcredit" hidden></a>
 <div id="toast" aria-live="polite"></div>
-<script type="module" src="./controls.js?v=mods1"></script>
-<script type="module" src="./menu.js?v=mods1"></script>
-<script type="module" src="./loader.js?v=mods1"></script>
+<script type="module" src="./controls.js?v=maker1"></script>
+<script type="module" src="./menu.js?v=maker1"></script>
+<script type="module" src="./loader.js?v=maker1"></script>
 </body>
 </html>

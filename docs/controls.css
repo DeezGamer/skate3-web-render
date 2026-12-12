@@ -141,3 +141,25 @@
   #menu-screen .map-dot.active { width:14px; }
 }
 @media(forced-colors:active) { #session-menu input { appearance:auto; } }
+
+#map-maker {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 18px;border-radius:5px;border:1px solid #8ce7cb9c;
+  background:#143f46ea;color:#b3ffea;font-size:13px;font-weight:750;text-decoration:none;
+}
+#map-maker:hover {background:#21545a;border-color:#a0efd7}
+#map-maker svg {width:19px;height:19px}
+#edit-park {grid-column:1/-1}
+#map-dots {flex-wrap:wrap;max-width:min(65vw,410px)}
+#map-slide canvas {position:absolute;inset:0}
+@media(max-width:600px) {
+  .park-actions {flex-wrap:wrap;gap:7px}
+  #map-maker {padding:8px 12px;font-size:12px}
+  #map-maker svg {width:16px;height:16px}
+  #map-dots {gap:4px;max-width:calc(100vw - 88px)}
+  #menu-screen #start-game {padding-inline:12px}
+  #park-list {width:105px}
+}
+@media(max-width:410px) {
+  #map-maker {width:245px}
+}
