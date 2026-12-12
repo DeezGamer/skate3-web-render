@@ -4,6 +4,8 @@
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
+import { gameClock } from './game-clock.js?v=mods1';
+import { tuneSession } from './mods.js?v=mods1';
 
 const statusEl = document.getElementById('status');
 const barEl = document.getElementById('progress');
@@ -41,16 +43,25 @@ for (const name of ['AudioContext', 'webkitAudioContext']) {
     construct(target, args) {
       const ctx = Reflect.construct(target, args);
       audioContexts.push(ctx);
+      if (gameClock.paused) ctx.suspend().catch(() => {});
       console.log(`SKATE_AUDIO context created state=${ctx.state} rate=${ctx.sampleRate}`);
       return ctx;
     },
   });
 }
 const unlockAudio = () => {
+  if (gameClock.paused) return;
   for (const ctx of audioContexts) {
     if (ctx.state !== 'running') ctx.resume().then(() => console.log(`SKATE_AUDIO resumed state=${ctx.state}`), () => {});
   }
 };
+addEventListener('skate-pause', () => {
+  for (const ctx of audioContexts) {
+    if (ctx.state === 'closed') continue;
+    const action = gameClock.paused ? ctx.suspend() : ctx.resume();
+    action.catch(() => {});
+  }
+});
 for (const event of ['pointerdown', 'pointerup', 'click', 'keydown']) {
   addEventListener(event, unlockAudio, { capture: true, passive: true });
 }
@@ -363,7 +374,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=parks1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=mods1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
@@ -418,6 +429,12 @@ async function main() {
     engine ? cachedParts(cache, key('engine', engine.hash), ['skate3rust_bg.wasm'], engine.size, tick) : Promise.resolve(null),
   ]);
   pruneCache(cache, keep);
+  try {
+    tuneSession(core, pack);
+  } catch (error) {
+    console.warn(error);
+    globalThis.SKATE_MOD_WARNING = 'Mods could not load. This run uses the original physics.';
+  }
   globalThis.SKATE_PACK = core;
   globalThis.SKATE_MAP_LIST = pack.maps.map((m) => m.name);
   if (map || external) {
@@ -464,7 +481,7 @@ async function main() {
   }
 
   status('Starting engine (decoding map, compiling shaders)...');
-  const { default: init } = await import('./skate3rust.js');
+  const { default: init } = await import('./skate3rust.js?v=mods1');
   try {
     const running = init(wasmBytes ? { module_or_path: wasmBytes } : undefined);
     wasmBytes = null;

@@ -85,13 +85,14 @@
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 </style>
-<link rel="stylesheet" href="./controls.css?v=parks1">
+<link rel="stylesheet" href="./controls.css?v=mods1">
 </head>
 <body>
 <div id="game-controls" class="game-controls" role="group" aria-label="Game controls">
-  <button id="pause-button" class="game-control" type="button" disabled title="Available after the game loads">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-    <span>Pause</span>
+  <button id="pause-button" class="game-control" type="button" aria-controls="session-menu" aria-haspopup="dialog" disabled>
+    <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+    <svg class="mods-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg>
+    <span>Mods</span>
   </button>
   <button id="fullscreen-button" class="game-control" type="button" aria-label="Enter fullscreen" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
@@ -99,6 +100,37 @@
   </button>
 </div>
 <div id="game-control-status" role="status" hidden></div>
+<dialog id="session-menu" aria-labelledby="session-title">
+  <header>
+    <div>
+      <div id="session-context">Solo skating</div>
+      <h2 id="session-title">Gameplay mods</h2>
+    </div>
+    <button type="button" id="dismiss-menu" aria-label="Close menu">×</button>
+  </header>
+  <p id="session-info"></p>
+  <div id="pause-actions" hidden>
+    <button type="button" class="primary" id="resume-game">Resume</button>
+    <button type="button" id="restart-park">Restart park</button>
+    <button type="button" id="change-park">Change park</button>
+  </div>
+  <section id="mod-settings" aria-label="Gameplay mods">
+    <div class="mod-heading"><h3>Solo mods</h3><button id="clear-mods" type="button">Reset all</button></div>
+    <label>
+      <span><strong>Low Gravity</strong><small>Float longer with 40% less gravity.</small></span>
+      <input type="checkbox" role="switch" value="gravity" aria-label="Low Gravity">
+    </label>
+    <label>
+      <span><strong>Power Push</strong><small>Push 50% harder with a higher top speed.</small></span>
+      <input type="checkbox" role="switch" value="power" aria-label="Power Push">
+    </label>
+    <label>
+      <span><strong>Magnet Rails</strong><small>Lock onto grinds from 50% farther away.</small></span>
+      <input type="checkbox" role="switch" value="rails" aria-label="Magnet Rails">
+    </label>
+    <button type="button" class="primary" id="save-mods">Save mods</button>
+  </section>
+</dialog>
 <div id="game"><canvas id="bevy" tabindex="0" aria-label="Skate 3 game"></canvas></div>
 <main id="menu-screen" class="screen">
   <header class="brand-row">
@@ -120,7 +152,7 @@
         <select id="park-list" aria-label="Browse all parks" disabled><option>All parks</option></select>
         <button id="start-game" type="button" disabled>Start skating</button>
       </div>
-      <p class="input-note">Space to push &nbsp;·&nbsp; WASD to steer &nbsp;·&nbsp; Arrow keys for tricks</p>
+      <p class="input-note">Space to push &nbsp;·&nbsp; WASD to steer &nbsp;·&nbsp; Arrow keys for tricks &nbsp;·&nbsp; P to pause</p>
     </div>
     <p id="menu-status" role="status">Loading park list…</p>
   </section>
@@ -141,8 +173,8 @@
 </section>
 <a id="mapcredit" hidden></a>
 <div id="toast" aria-live="polite"></div>
-<script type="module" src="./controls.js?v=1"></script>
-<script type="module" src="./menu.js?v=parks1"></script>
-<script type="module" src="./loader.js?v=parks1"></script>
+<script type="module" src="./controls.js?v=mods1"></script>
+<script type="module" src="./menu.js?v=mods1"></script>
+<script type="module" src="./loader.js?v=mods1"></script>
 </body>
 </html>

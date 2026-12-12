@@ -16,7 +16,8 @@ The repositories do not expose an SPDX license in the GitHub metadata consulted.
 
 - Feature Park is the original first-party [Blender Feature Park](https://github.com/SK8-ENGINE/SK8-Engine/blob/311cd40e8a8f2c824586e4485f79d8aee8dcde8b/maps/blender_bake_showcase.skate) from the SK8-Engine project. This build omits its unsupported moving return door and turns the starting view toward the course. Its project license appears below.
 - Summit Run, Switchyard Plaza and Riverpipe are original layouts. Their references were the big air course at Woodward West, the [Glenhaven Park street area](https://www.portland.gov/parks/glenhaven-park), and the [David Armstrong Extreme Park full pipe](https://louisvilleky.gov/government/parks/park-list/david-armstrong-extreme-park). None of the three is a scale replica.
-- The four new previews are rendered from the playable meshes with simplified lighting. They are not gameplay screenshots.
+- Canyon Rush, Neon Basin, Skyline Gap and Snake Run are original layouts made for this site.
+- All eight expansion previews use the playable meshes and simplified lighting.
 - The corrected Mega Park start uses the [documented stadium locator](https://github.com/JohnUzoka/skate-3-rust-engine-nx/blob/HEAD/docs/hails-additions/04-map-spawns.md), checked against the collision data in this build.
 
 ### Feature Park project license

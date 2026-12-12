@@ -5,13 +5,15 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { summitRun, riverpipe, switchyard } from './courses.mjs';
+import { canyonRush, neonBasin, skylineGap, snakeRun } from './expansion.mjs';
+import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
 const out = process.argv[2] || 'docs';
 const manifest = join(out, 'pack.json');
 const pack = JSON.parse(readFileSync(manifest, 'utf8'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const exportMap = (name, bytes, tagline, scene) => {
+const exportMap = (name, bytes, tagline, scene, fresh = false) => {
   const key = hash(bytes).slice(0,16);
   const file = 'maps/'+name+'.'+key+'.skate';
   const item = {name, size:bytes.length, parts:[file], hash:key, tagline};
@@ -20,7 +22,7 @@ const exportMap = (name, bytes, tagline, scene) => {
     const shot = preview(name,scene);
     item.preview = 'images/'+name+'.'+hash(shot).slice(0,10)+'.png';
     writeFileSync(join(out,item.preview),shot);
-    item.newPark = true;
+    if (fresh) item.newPark = true;
   }
   const i=pack.maps.findIndex(m=>m.name===name);
   if(i>=0)pack.maps[i]=item;
@@ -29,6 +31,7 @@ const exportMap = (name, bytes, tagline, scene) => {
 };
 
 mkdirSync(join(out,'images'),{recursive:true});
+prepareRuntime(out,pack);
 
 // The older clean pack starts over a void. Use the documented stadium floor
 // locator, facing down the clear approach. Guard binary offsets by full SHA.
@@ -39,13 +42,17 @@ if(hash(mega)!=='0c540ff1173e4dec4fd13ca2a19a3b16d71080a05e3c6724b7f1b4194956f3f
 [230.63,.48,-73.08,-Math.PI/2].forEach((v,i)=>mega.writeFloatLE(v,24+i*4));
 exportMap('MegaPark',mega,'Stadium floor · Open approach');
 
-for(const [make,label] of [
+for(const [make,label,fresh] of [
   [summitRun,'18 m roll-in · Double jump · Vert finish'],
   [switchyard,'Six-stair · Handrails · Twin hips'],
   [riverpipe,'Full pipe · Twin halfpipes · Riverside rails'],
+  [canyonRush,'30 m drop · Three launches · Desert bridge',true],
+  [neonBasin,'Night session · Deep bowl · Glowing coping',true],
+  [skylineGap,'Roof gaps · Bridge grinds · Lower street',true],
+  [snakeRun,'Banked S-turns · Forest descent · Vert finish',true],
 ]) {
   const park=make();
-  exportMap(park.name,park.encode(),label,park);
+  exportMap(park.name,park.encode(),label,park,fresh);
 }
 
 // Fetch only the original author's pinned Blender Feature Park, never an

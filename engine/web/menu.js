@@ -102,7 +102,7 @@ start.addEventListener('click', () => {
   location.assign(url.toString());
 });
 addEventListener('keydown', (event) => {
-  if (screen.hidden || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
+  if (screen.hidden || document.getElementById('session-menu').open || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
   if (event.key === 'ArrowLeft') { event.preventDefault(); choose(active - 1); }
   else if (event.key === 'ArrowRight') { event.preventDefault(); choose(active + 1); }
   else if (event.key === 'Enter' && !start.disabled && !event.target.closest?.('button,a')) {
@@ -114,7 +114,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=parks1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=mods1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];

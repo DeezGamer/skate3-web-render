@@ -1,6 +1,6 @@
 import { Park } from './geometry.mjs';
 
-function perimeter(p, half, back, front, m) {
+export function perimeter(p, half, back, front, m) {
   for(const x of [-half,half]) {
     p.box('graphite',x-.18,x+.18,back,front,-.25,1.05);
     p.box(m,x-.21,x+.21,back,front,1.05,1.19);
@@ -8,7 +8,7 @@ function perimeter(p, half, back, front, m) {
   for(const z of [back,front]) p.box(m,-half,half,z-.17,z+.17,-.25,1.24);
 }
 
-function hip(p,x,z,w,l,h,m) {
+export function hip(p,x,z,w,l,h,m) {
   const ring=(width,len,y)=>[[-width,-len],[-width,len],[width,len],[width,-len]].map(([dx,dz])=>[x+dx,y,z+dz]);
   const bottom=ring(w,l,0), top=ring(w*.33,l*.28,h);
   for(let j=0;j<4;j++) {
@@ -18,7 +18,7 @@ function hip(p,x,z,w,l,h,m) {
   p.quad('light',...top);
 }
 
-function ledge(p,x,z,len,w,height,m) {
+export function ledge(p,x,z,len,w,height,m) {
   p.box(m,x-w,x+w,z,z+len,0,height-.06);
   p.box('light',x-w-.03,x+w+.03,z,z+len,height-.06,height);
   for(const side of [-1,1]) {
@@ -28,7 +28,7 @@ function ledge(p,x,z,len,w,height,m) {
   }
 }
 
-function chevrons(p,x,z,y,m) {
+export function chevrons(p,x,z,y,m) {
   for(let i=0;i<3;i++) for(const s of [-1,1]) {
     const a=z+i*1.55, b=y+.012;
     const corners=[[x,b,a+.95],[x+s*1.45,b,a],[x+s*1.45,b,a+.38],[x,b,a+1.33]];

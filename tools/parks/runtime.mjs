@@ -1,0 +1,86 @@
+// Build-time integration with the existing WebGPU export. Never change the
+// installed WASM, the source asset bundle or a player's cached download.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export function bindGameClock(source) {
+  const header = "import { gameClock } from './game-clock.js?v=mods1';\n";
+  if (source.startsWith(header)) return source;
+  for (const [original, replacement] of [
+    ['getObject(arg0).now()', 'gameClock.now()'],
+    ['getObject(arg0).requestAnimationFrame(getObject(arg1))', 'gameClock.request(getObject(arg0), getObject(arg1))'],
+    ['getObject(arg0).cancelAnimationFrame(arg1)', 'gameClock.cancel(arg1)'],
+  ]) {
+    if (source.split(original).length !== 2) throw Error('Unexpected engine binding for ' + original);
+    source = source.replace(original, replacement);
+  }
+  return header + source;
+}
+
+// Find the settings within the pack directory. Resolve fields by type, class
+// and mode, not by byte positions from a previous engine build.
+function findSettings(bytes) {
+  if (bytes.toString('ascii',0,5) !== 'SKPK1') throw Error('Unknown core pack');
+  let pos = 12;
+  for (let i = 0; i < bytes.readUInt32LE(8); i++) {
+    const length = bytes.readUInt32LE(pos);
+    pos += 4;
+    const name = bytes.toString('utf8',pos,pos+length);
+    pos += length;
+    const size = Number(bytes.readBigUInt64LE(pos));
+    pos += 8;
+    if (pos+size > bytes.length) throw Error('Invalid pack length');
+    if (name.endsWith('/skater-collections.json')) {
+      // latin1 keeps one code unit per byte for the ASCII field offsets.
+      return [pos, bytes.toString('latin1',pos,pos+size)];
+    }
+    pos += size;
+  }
+  throw Error('Missing skater settings');
+}
+
+export function buildTuning(bytes, core) {
+  if (bytes.length !== core.size ||
+      !createHash('sha256').update(bytes).digest('hex').startsWith(core.hash)) {
+    throw Error('Core pack does not match its manifest');
+  }
+  const [start, data] = findSettings(bytes);
+  const changes = {gravity: [], power: [], rails: []};
+  function scale(mod, group, mode, name, factor, vector = false) {
+    const section = '"class": "' + group + '", "key": "' + mode + '"';
+    const begin = data.indexOf(section);
+    const end = data.indexOf('"class":', begin+section.length);
+    const chunk = data.slice(begin, end < 0 ? undefined : end);
+    const type = vector ? 'Math::Vector3' : 'EA::Reflection::Float';
+    const field = '"' + name + '": {"type": "' + type + '", "data": "';
+    if (begin < 0 || chunk.split(field).length !== 2) throw Error('Missing or ambiguous ' + section + ' ' + name);
+    const offset = begin + chunk.indexOf(field) + field.length + (vector ? 8 : 0);
+    const before = data.slice(offset, offset+8);
+    if (!/^[0-9A-F]{8}$/.test(before)) throw Error('Expected a float for ' + name);
+    const value = Buffer.from(before, 'hex').readFloatBE();
+    if (!Number.isFinite(value) || !value) throw Error('Invalid value for ' + name);
+    const after = Buffer.alloc(4);
+    after.writeFloatBE(value * factor);
+    changes[mod].push([start+offset, before, after.toString('hex').toUpperCase()]);
+  }
+  scale('gravity','physics','default','WorldGravity',.6,true);
+  for (const field of ['Gravity','MaxGravityAcceleration']) {
+    scale('gravity','physics_speed_conservation','default',field,.6);
+  }
+  scale('power','physics_push','default','MaxPushableSpeed',1.5);
+  for (const mode of ['default','easy','normal','hardcore']) {
+    for (const field of ['MaxPushDVStart','MaxPushDVEnd']) scale('power','physics_mode',mode,field,1.5);
+    scale('rails','physics_mode',mode,'GrindLockDist',1.5);
+  }
+  return {hash:core.hash, changes};
+}
+
+export function prepareRuntime(out, pack) {
+  const source = join(out,'skate3rust.js');
+  const glue = bindGameClock(readFileSync(source,'utf8'));
+  const parts = pack.core.parts.map(file => readFileSync(join(out,file)));
+  const core = parts.length === 1 ? parts[0] : Buffer.concat(parts);
+  pack.tuning = buildTuning(core, pack.core);
+  writeFileSync(source,glue);
+}

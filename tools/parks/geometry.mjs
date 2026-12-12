@@ -148,7 +148,8 @@ export class Park {
     const ids=new Map(names.map((m,i)=>[m,i+1]));
     for (const name of names) {
       const metal=['steel','lemon'].includes(name);
-      materials.push(str(name),u32(metal?3:1),floats(.82,0,...linear(this.colors[name]),metal?.36:.78,name==='window'?.55:0),
+      const glow=name.startsWith('neon')?1.25:name==='window'?.55:0;
+      materials.push(str(name),u32(metal?3:1),floats(.82,0,...linear(this.colors[name]),metal?.36:.78,glow),
         u32(0,0),floats(0),u32(0,0,0,0),floats(.5),u32(3,1,0,0,0));
     }
     const verts=[], indices=[], collision=[], lookup=new Map();

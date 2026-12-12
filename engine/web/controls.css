@@ -88,3 +88,56 @@
   #menu-screen .park-size { font-size:10px; }
   #menu-screen .input-note { font-size:10px; }
 }
+
+#pause-button:not(.in-park) .pause-icon, #pause-button.in-park .mods-icon,
+#session-menu [hidden] { display:none; }
+#session-menu {
+  color:#f5faff; width:min(420px,calc(100% - 28px)); max-height:calc(100dvh - 36px);
+  padding:clamp(18px,4vw,27px); overflow:auto; overscroll-behavior:contain;
+  background:linear-gradient(150deg,#163754,#0a1c2d 70%);
+  border:1px solid #9fcbe271; border-radius:12px; box-shadow:0 20px 90px #000b;
+}
+#session-menu::backdrop { background:#020b15b8; backdrop-filter:blur(5px); }
+#session-menu header, .mod-heading, #session-menu label {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+#session-context, .mod-heading h3 {
+  color:#a0efd7; font-size:10px; font-weight:850; text-transform:uppercase; letter-spacing:.15em; margin:0;
+}
+#session-menu h2 { font-size:clamp(24px,6vw,32px); line-height:1.25; letter-spacing:-.03em; margin:4px 0 0; }
+#session-info { font-size:13px; line-height:1.5; margin:10px 0 18px; color:#c3d7e6; }
+#session-menu button {
+  padding:11px; border-radius:6px; background:#23445f; border:1px solid #a8dfff52;
+  font:700 13px/1.35 system-ui,sans-serif; cursor:pointer;
+}
+#session-menu button:hover:not(:disabled) { filter:brightness(1.23); }
+#session-menu :focus-visible { outline:2px solid #a8dfff; outline-offset:3px; }
+#session-menu #dismiss-menu {
+  padding:0; width:34px; height:34px; font:24px/1 system-ui; flex-shrink:0; align-self:flex-start;
+}
+#pause-actions { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:18px; }
+#session-menu .primary { grid-column:1/-1; background:#8ad4ff; color:#091d2d; font-size:15px; font-weight:850; width:100%; }
+#session-menu #save-mods { margin-top:18px; }
+#session-menu #clear-mods { padding:7px 2px; background:none; border:none; font-size:12px; color:#adddff; }
+#session-menu #clear-mods:disabled { opacity:.45; cursor:default; }
+#session-menu label { padding:13px 0; cursor:pointer; border-top:1px solid #a8dfff2c; }
+#session-menu label:last-of-type { padding-bottom:5px; }
+#session-menu strong { font-size:15px; }
+#session-menu small { display:block; color:#bad0df; font-size:12px; margin-top:2px; }
+#session-menu input {
+  flex-shrink:0; cursor:pointer; appearance:none; margin:0; width:44px; height:26px;
+  border-radius:14px; border:1px solid #7ca2b9; background:#28455c; padding:3px;
+}
+#session-menu input::before {
+  content:""; display:block; width:18px; height:18px; background:#e9f6ff; border-radius:50%;
+  transition:transform .16s ease;
+}
+#session-menu input:checked { background:#95e9ce; border-color:#95e9ce; }
+#session-menu input:checked::before { transform:translateX(18px); background:#102b39; }
+@media(max-width:480px) {
+  #map-dots { gap:5px; }
+  #menu-screen .slide-nav { gap:6px; }
+  #menu-screen .map-dot { width:6px; }
+  #menu-screen .map-dot.active { width:14px; }
+}
+@media(forced-colors:active) { #session-menu input { appearance:auto; } }

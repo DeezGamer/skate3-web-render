@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  CanyonRush:[[16,31,-43],[-3,10,14],64],
+  NeonBasin:[[18,18,-25],[0,2,0],72],
+  SkylineGap:[[15,26,-53],[-3,8,0],67],
+  SnakeRun:[[10,50,-64],[-2,13,-8],65],
   SummitRun:[[21,26,-61],[-2,5,-7],59],
   SwitchyardPlaza:[[15,9,-24],[-2,0,-2],68],
   Riverpipe:[[6.5,6.7,-29],[0,3,-10],70],
