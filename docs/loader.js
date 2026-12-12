@@ -4,8 +4,8 @@
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
-import { gameClock } from './game-clock.js?v=mods1';
-import { tuneSession } from './mods.js?v=mods1';
+import { gameClock } from './game-clock.js?v=tune1';
+import { tuneSession } from './mods.js?v=tune1';
 import { localId, readProject, buildProject } from './park-model.js?v=maker1';
 
 const statusEl = document.getElementById('status');
@@ -129,6 +129,31 @@ globalThis.skateSelectMap = (name) => go('map', name || '__test');
 // or from a .skate file on this device ("Open .skate file").
 const SKATEMODS = (new URLSearchParams(location.search).get('skatemods') ?? 'https://skatemods.com').replace(/\/+$/, '');
 const LOCAL_KEY = 'cache/local-map';
+
+// Load a player's compatible park locally. Neither file data nor the
+// original filename is sent to the host, even when restarting the park.
+document.getElementById('park-file').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file || new URLSearchParams(location.search).get('room')) return;
+  const notice = document.getElementById('menu-status');
+  notice.hidden = false;
+  notice.textContent = 'Checking your park…';
+  try {
+    if (file.size < 256 || file.size > 128 * 1024 * 1024) throw Error('Choose a .skate park up to 128 MB.');
+    const header = new Uint8Array(await file.slice(0,12).arrayBuffer());
+    if (!/^SKATE1[45]\0$/.test(new TextDecoder().decode(header.subarray(0,8))) ||
+        new DataView(header.buffer).getUint32(8,true) !== 0x12345678) {
+      throw Error('Choose a compatible .skate map in SKATE14 or SKATE15 format.');
+    }
+    const cache = await openCache();
+    if (!cache) throw Error('This browser needs local storage to open park files.');
+    await cache.put(LOCAL_KEY,new Response(file,{headers:{'Content-Type':'application/octet-stream'}}));
+    go('local','LocalPark');
+  } catch (error) {
+    notice.textContent = 'Could not open park. ' + error.message;
+  }
+});
 
 function safeName(text, taken) {
   let name = String(text ?? '').normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'CommunityMap';
@@ -404,7 +429,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=maker1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=tune1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
@@ -512,7 +537,7 @@ async function main() {
   }
 
   status('Starting engine (decoding map, compiling shaders)...');
-  const { default: init } = await import('./skate3rust.js?v=mods1');
+  const { default: init } = await import('./skate3rust.js?v=tune1');
   try {
     const running = init(wasmBytes ? { module_or_path: wasmBytes } : undefined);
     wasmBytes = null;

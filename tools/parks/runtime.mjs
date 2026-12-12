@@ -3,14 +3,17 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { mods } from '../../docs/mod-list.js';
 
 export function bindGameClock(source) {
-  const header = "import { gameClock } from './game-clock.js?v=mods1';\n";
+  const header = "import { gameClock } from './game-clock.js?v=tune1';\n";
   if (source.startsWith(header)) return source;
   for (const [original, replacement] of [
     ['getObject(arg0).now()', 'gameClock.now()'],
     ['getObject(arg0).requestAnimationFrame(getObject(arg1))', 'gameClock.request(getObject(arg0), getObject(arg1))'],
     ['getObject(arg0).cancelAnimationFrame(arg1)', 'gameClock.cancel(arg1)'],
+    // R now restarts a run. Expose Y as the old right bumper to winit.
+    ['getObject(arg1).code;', "(getObject(arg1).code === 'KeyY' ? 'KeyR' : getObject(arg1).code);"],
   ]) {
     if (source.split(original).length !== 2) throw Error('Unexpected engine binding for ' + original);
     source = source.replace(original, replacement);
@@ -46,8 +49,9 @@ export function buildTuning(bytes, core) {
     throw Error('Core pack does not match its manifest');
   }
   const [start, data] = findSettings(bytes);
-  const changes = {gravity: [], power: [], rails: []};
-  function scale(mod, group, mode, name, factor, vector = false) {
+  const defaults = Object.fromEntries(mods.filter(m => !m.live).map(m => [m.id, m.start/100]));
+  const changes = Object.fromEntries(Object.keys(defaults).map(name => [name, []]));
+  function scale(mod, group, mode, name, vector = false) {
     const section = '"class": "' + group + '", "key": "' + mode + '"';
     const begin = data.indexOf(section);
     const end = data.indexOf('"class":', begin+section.length);
@@ -61,17 +65,25 @@ export function buildTuning(bytes, core) {
     const value = Buffer.from(before, 'hex').readFloatBE();
     if (!Number.isFinite(value) || !value) throw Error('Invalid value for ' + name);
     const after = Buffer.alloc(4);
-    after.writeFloatBE(value * factor);
+    after.writeFloatBE(value * defaults[mod]);
     changes[mod].push([start+offset, before, after.toString('hex').toUpperCase()]);
   }
-  scale('gravity','physics','default','WorldGravity',.6,true);
+  scale('gravity','physics','default','WorldGravity',true);
   for (const field of ['Gravity','MaxGravityAcceleration']) {
-    scale('gravity','physics_speed_conservation','default',field,.6);
+    scale('gravity','physics_speed_conservation','default',field);
   }
-  scale('power','physics_push','default','MaxPushableSpeed',1.5);
+  scale('power','physics_push','default','MaxPushableSpeed');
+  for (const field of ['AbsoluteMinHeight','JumpYBonusMax']) scale('pop','physics_jump','default',field);
+  scale('spin','physics_airstates','default','MaxSpinSpeed');
+  scale('spin','physics_reckoning','default','FlipBodySpinScalar');
+  scale('carve','physics_heading','default','TurnTorqueScalar');
+  for (const field of ['FootBrakeForce','TailBrakeForce']) scale('brakes','physics_brakes','default',field);
   for (const mode of ['default','easy','normal','hardcore']) {
-    for (const field of ['MaxPushDVStart','MaxPushDVEnd']) scale('power','physics_mode',mode,field,1.5);
-    scale('rails','physics_mode',mode,'GrindLockDist',1.5);
+    for (const field of ['MaxPushDVStart','MaxPushDVEnd']) scale('power','physics_mode',mode,field);
+    scale('rails','physics_mode',mode,'GrindLockDist');
+    for (const field of ['JumpMinHeight','JumpMaxHeight']) scale('pop','physics_mode',mode,field);
+    scale('spin','physics_mode',mode,'MaxAutoBodySpinSpeed');
+    scale('pump','physics_mode',mode,'PumpEffectFactor');
   }
   return {hash:core.hash, changes};
 }

@@ -4,14 +4,26 @@ export class GameClock {
   constructor(readTime = () => performance.now()) {
     this.readTime = readTime;
     this.pausedAt = null;
-    this.skipped = 0;
+    this.origin = 0;
+    this.elapsed = 0;
+    this.rate = 1;
     this.frames = new Map();
     this.nextId = 0;
   }
 
   get paused() { return this.pausedAt !== null; }
 
-  now() { return (this.pausedAt ?? this.readTime()) - this.skipped; }
+  now() { return this.elapsed + ((this.pausedAt ?? this.readTime()) - this.origin) * this.rate; }
+
+  // Anchor a rate change on the current game time. Time spent paused and
+  // time already skated at another rate must never get scaled retroactively.
+  setRate(rate) {
+    if (!Number.isFinite(rate) || rate < .25 || rate > 1.5 || rate === this.rate) return;
+    const now = this.pausedAt ?? this.readTime();
+    this.elapsed += (now - this.origin) * this.rate;
+    this.origin = now;
+    this.rate = rate;
+  }
 
   schedule(id, entry) {
     const native = entry.host.requestAnimationFrame(() => {
@@ -45,7 +57,7 @@ export class GameClock {
         entry.native = null;
       }
     } else {
-      this.skipped += this.readTime() - this.pausedAt;
+      this.origin += this.readTime() - this.pausedAt;
       this.pausedAt = null;
       for (const [id, entry] of this.frames) this.schedule(id, entry);
     }

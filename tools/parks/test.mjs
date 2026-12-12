@@ -7,6 +7,29 @@ import { join } from 'node:path';
 import { bindGameClock, buildTuning } from './runtime.mjs';
 import { GameClock } from '../../docs/game-clock.js';
 import * as courses from './expansion.mjs';
+import * as bonus from './bonus.mjs';
+import { mods } from '../../docs/mod-list.js';
+
+test('changing slow motion does not jump the clock or count time in the menu', () => {
+  let t = 180;
+  const clock = new GameClock(() => t);
+  clock.setRate(.5);
+  t += 60;
+  assert.equal(clock.now(),210);
+  clock.setPaused(true);
+  t += 2100;
+  clock.setRate(.25);
+  assert.equal(clock.now(),210);
+  t += 1200;
+  clock.setPaused(false);
+  t += 40;
+  assert.equal(clock.now(),220);
+  clock.setRate(1);
+  clock.setRate(NaN);
+  clock.setRate(-1);
+  t += 30;
+  assert.equal(clock.now(),250);
+});
 
 test('pausing keeps queued frames and excludes elapsed time, including repeated pauses', () => {
   let time = 0, seq = 0;
@@ -42,8 +65,9 @@ test('pausing keeps queued frames and excludes elapsed time, including repeated 
 test('the shipped WASM bindings actually use the common clock', async () => {
   const source = bindGameClock(readFileSync('docs/skate3rust.js','utf8'));
   assert.equal(bindGameClock(source),source);
-  const clockPath = new URL('../../docs/game-clock.js?v=mods1',import.meta.url).href;
-  const body = source.replace('./game-clock.js?v=mods1',clockPath) +
+  assert.ok(source.includes(".code === 'KeyY' ? 'KeyR'"));
+  const clockPath = new URL('../../docs/game-clock.js?v=tune1',import.meta.url).href;
+  const body = source.replace('./game-clock.js?v=tune1',clockPath) +
     '\nexport { gameClock, __wbg_get_imports, addHeapObject };';
   const mod = await import('data:text/javascript;base64,' + Buffer.from(body).toString('base64'));
   const bindings = mod.__wbg_get_imports()['./skate3rust_bg.js'];
@@ -71,6 +95,7 @@ test('physics tuning is atomic, changes only requested fields and stays offline'
   const parts = pack.core.parts.map(name => readFileSync(join(dir,name)));
   const bytes = parts.length===1 ? parts[0] : Buffer.concat(parts);
   const tuning = buildTuning(bytes,pack.core);
+  assert.deepEqual(Object.keys(tuning.changes),mods.filter(m=>!m.live).map(m=>m.id));
   if (pack.tuning) assert.deepEqual(tuning,pack.tuning);
   pack.tuning = tuning;
   const {gravity, power, rails} = tuning.changes;
@@ -86,6 +111,27 @@ test('physics tuning is atomic, changes only requested fields and stays offline'
     assert.throws(()=>solo.tuneSession(bytes,pack), /Unexpected physics/);
     bytes[pos] = original[pos];
     assert.ok(bytes.equals(original));
+    const sliders = mods.map(m=>m.id+':'+m.max).join(',');
+    globalThis.location.search = '?map=OrbitStation&playMods='+sliders;
+    const custom = await import('../../docs/mods.js?custom');
+    custom.tuneSession(bytes,pack);
+    for (const mod of mods.filter(m=>!m.live)) {
+      assert.ok(tuning.changes[mod.id].length>0);
+      for (const [at,before] of tuning.changes[mod.id]) {
+        const actual = Buffer.from(bytes.toString('ascii',at,at+8),'hex').readFloatBE();
+        const expected = Math.fround(Buffer.from(before,'hex').readFloatBE()*(mod.max/100));
+        assert.equal(actual,expected,mod.name);
+        bytes.write(before,at,'ascii');
+      }
+    }
+    assert.ok(bytes.equals(original));
+    const prefs=custom.parseMods('gravity:0,~pop:137,constructor,power:999,spin:-50,color:0');
+    assert.deepEqual(prefs.gravity,{on:true,value:25});
+    assert.deepEqual(prefs.pop,{on:false,value:135});
+    assert.deepEqual(prefs.power,{on:true,value:250});
+    assert.deepEqual(prefs.spin,{on:false,value:160});
+    assert.deepEqual(prefs.color,{on:true,value:0});
+    globalThis.location.search='?map=StartPark&playMods=gravity,rails,power';
     globalThis.location.search += '&room=TEST';
     const online = await import('../../docs/mods.js?online');
     online.tuneSession(bytes,pack);
@@ -101,7 +147,7 @@ test('physics tuning is atomic, changes only requested fields and stays offline'
 
 test('each course has a clear spawn, finite geometry, a unique name and grind paths', () => {
   const names = new Set();
-  for (const make of Object.values(courses)) {
+  for (const make of [...Object.values(courses), ...Object.values(bonus)]) {
     const p = make();
     names.add(p.name);
     assert.ok(p.rails.length > 8);
@@ -121,5 +167,5 @@ test('each course has a clear spawn, finite geometry, a unique name and grind pa
       assert.ok(Math.abs(high+.48-y) < .001,p.name);
     }
   }
-  assert.equal(names.size,4);
+  assert.equal(names.size,8);
 });

@@ -18,7 +18,8 @@ The repositories do not expose an SPDX license in the GitHub metadata consulted.
 - Summit Run, Switchyard Plaza and Riverpipe are original layouts. Their references were the big air course at Woodward West, the [Glenhaven Park street area](https://www.portland.gov/parks/glenhaven-park), and the [David Armstrong Extreme Park full pipe](https://louisvilleky.gov/government/parks/park-list/david-armstrong-extreme-park). None of the three is a scale replica.
 - Canyon Rush, Neon Basin, Skyline Gap and Snake Run are original layouts made for this site.
 - Cloudbreaker, Glacier Run, Tidal Loop and Voltage City are original mega parks. The map maker includes an editable original starter layout called Breakwater.
-- All twelve expansion previews use the playable meshes and simplified lighting.
+- Orbit Station, Ember Crater, Market Steps and Hangar Eleven are original fan parks created for this site. They contain no retail DLC maps.
+- All sixteen expansion previews use the playable meshes and simplified lighting.
 - The corrected Mega Park start uses the [documented stadium locator](https://github.com/JohnUzoka/skate-3-rust-engine-nx/blob/HEAD/docs/hails-additions/04-map-spawns.md), checked against the collision data in this build.
 
 ### Feature Park project license

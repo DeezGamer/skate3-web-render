@@ -8,20 +8,23 @@ This repository hosts the unofficial Skate3Web browser build from Igu2012/skate3
 - Publish directory: `docs`
 - Blueprint: `render.yaml`
 
-The build uses Node.js 20+ and curl, with no npm dependencies. It keeps the prebuilt runtime, fixes the original Mega Park spawn, generates three new courses, and adapts the pinned upstream Feature Park for the browser. It writes previews and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
+The build uses Node.js 22.7+ and curl, with no npm dependencies. It keeps the prebuilt runtime, fixes the original Mega Park spawn, generates fifteen original courses, and adapts the pinned upstream Feature Park for the browser. It writes previews, validated physics offsets and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
 
 To build offline, supply the pinned original Feature Park as the second argument to `node tools/parks/build.mjs docs path/to/blender_bake_showcase.skate`. The script checks the source digest in either mode.
 
 ## Playing
 Use a desktop browser with WebGPU and an available graphics adapter. Choose a park and select **Start skating**. A keyboard or gamepad is required. Initial loading downloads approximately 155.6 MB for Start Park, including the shared game files.
 
-- WASD: left stick / movement
-- Arrow keys: right stick / trick flicks
-- Space: push
-- E / Left Shift / F: B / X / Y
-- Z / C: triggers
-- Q / R: bumpers
-- Enter / Escape: game menu
+- **WASD** steers and the **arrow keys** control trick flicks.
+- **Space** pushes. **E**, **Left Shift** and **F** correspond to B, X and Y.
+- **Z** and **C** operate the triggers. **Q** and **Y** operate the bumpers.
+- **R** or the top-right **Restart** button reloads the current park at its start. The loader reuses cached files where available.
+- **P** or **Escape** opens the session menu. **Enter** opens engine settings.
+- **T** toggles Slow Motion at the selected speed in solo play.
+
+Open **Mods** before skating or pause during a solo run. Select a preset or adjust individual sliders. Changing physics restarts the park. Slow Motion and Color Shift can be applied while resuming. Saved settings stay on this device, and online rooms use stock physics.
+
+The park dropdown also offers **Open .skate file** in solo play. It reads a compatible SKATE14 or SKATE15 park locally. Console DLC packages are unsupported.
 
 ## Provenance
 Engine source is in `engine/`, park tooling is in `tools/parks/`, and the publish directory is `docs/`. See ATTRIBUTION.md for credits and the Feature Park license.

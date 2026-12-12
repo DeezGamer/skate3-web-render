@@ -12,6 +12,7 @@ const previous = document.getElementById('previous-map');
 const next = document.getElementById('next-map');
 const featured = document.getElementById('new-parks');
 const catalog = document.getElementById('park-list');
+const localFile = document.getElementById('park-file');
 let maps = [];
 let active = 0;
 
@@ -40,7 +41,7 @@ function render() {
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.newPark ? '<span class="new-flag">Mega park</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
+      ${map.newPark ? '<span class="new-flag">New park</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
@@ -105,6 +106,11 @@ function reportCatalogError(error) {
 previous.addEventListener('click', () => choose(active - 1));
 next.addEventListener('click', () => choose(active + 1));
 catalog.addEventListener('change', () => {
+  if (catalog.value === 'open-file') {
+    catalog.value = '';
+    localFile.click();
+    return;
+  }
   if (catalog.value !== '') choose(Number(catalog.value));
 });
 start.addEventListener('click', () => {
@@ -133,7 +139,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=maker1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=tune1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];
@@ -163,6 +169,7 @@ async function initializeMenu() {
       button.addEventListener('click', () => choose(i));
       featured.append(button);
     });
+    if (!params.get('room')) catalog.add(new Option('Open .skate file…','open-file'), 1);
     catalog.disabled = false;
     featured.hidden = !featured.querySelector('button');
     status.hidden = true;

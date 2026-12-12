@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { summitRun, riverpipe, switchyard } from './courses.mjs';
 import { canyonRush, neonBasin, skylineGap, snakeRun } from './expansion.mjs';
 import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
+import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
 import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
@@ -51,10 +52,14 @@ for(const [make,label,fresh] of [
   [neonBasin,'Night session · Deep bowl · Glowing coping'],
   [skylineGap,'Roof gaps · Bridge grinds · Lower street'],
   [snakeRun,'Banked S-turns · Forest descent · Vert finish'],
-  [cloudbreaker,'68 m drop · Triple big air · Balloon valley',true],
-  [glacierRun,'54 m drop · Downhill halfpipe · Ice gates',true],
-  [tidalLoop,'46 m drop · 64 m full pipe · Pier jumps',true],
-  [voltageCity,'50 m drop · Three stair sets · Neon rails',true],
+  [cloudbreaker,'68 m drop · Triple big air · Balloon valley'],
+  [glacierRun,'54 m drop · Downhill halfpipe · Ice gates'],
+  [tidalLoop,'46 m drop · 64 m full pipe · Pier jumps'],
+  [voltageCity,'50 m drop · Three stair sets · Neon rails'],
+  [orbitStation,'Ring halfpipe · Dome transfers · Night session',true],
+  [emberCrater,'42 m drop · Twin launches · Volcano run',true],
+  [marketSteps,'Twin stair sets · Handrails · Fountain grinds',true],
+  [hangarEleven,'Indoor vert · Double coping · Spine transfers',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);

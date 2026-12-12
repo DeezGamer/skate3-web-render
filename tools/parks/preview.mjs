@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  EmberCrater:[[15,40,-78],[-5,22,-1],67],
+  HangarEleven:[[11,10,-26],[-5,3,6],80],
+  MarketSteps:[[-18,6,24],[0,2,-4],72],
+  OrbitStation:[[18,10,-25],[-4,4.3,9],86],
   Cloudbreaker:[[33,64,-136],[-12,30,-37],68],
   GlacierRun:[[10,40,-88],[-1,20,-34],73],
   TidalLoop:[[32,28,-79],[0,12,-32],78],
