@@ -11,3 +11,39 @@
 - The project describes itself as unofficial and not affiliated with EA. Skate 3 and related marks belong to their respective owners.
 
 The repositories do not expose an SPDX license in the GitHub metadata consulted. This file is attribution only and grants no additional license; consult the terms and notices in the source repositories and pack.
+
+## Browser park expansion
+
+- Feature Park is the original first-party [Blender Feature Park](https://github.com/SK8-ENGINE/SK8-Engine/blob/311cd40e8a8f2c824586e4485f79d8aee8dcde8b/maps/blender_bake_showcase.skate) from the SK8-Engine project. This build omits its unsupported moving return door and turns the starting view toward the course. Its project license appears below.
+- Summit Run, Switchyard Plaza and Riverpipe are original layouts. Their references were the big air course at Woodward West, the [Glenhaven Park street area](https://www.portland.gov/parks/glenhaven-park), and the [David Armstrong Extreme Park full pipe](https://louisvilleky.gov/government/parks/park-list/david-armstrong-extreme-park). None of the three is a scale replica.
+- The four new previews are rendered from the playable meshes with simplified lighting. They are not gameplay screenshots.
+- The corrected Mega Park start uses the [documented stadium locator](https://github.com/JohnUzoka/skate-3-rust-engine-nx/blob/HEAD/docs/hails-additions/04-map-spawns.md), checked against the collision data in this build.
+
+### Feature Park project license
+
+MIT License
+
+Copyright (c) 2026 Skate 3 Custom Engine Layer contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the original Custom Engine Layer software and associated documentation
+files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This license applies only to original project-owned additions. It does not
+relicense Skate3Recomp, rexglue, third-party dependencies, Electronic Arts
+game data, or assets embedded by map authors.

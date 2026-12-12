@@ -1,0 +1,67 @@
+// Run from the repository root after preparing the normal web pack.
+// The build only touches the publish directory. No changes to core.pack or WASM.
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { summitRun, riverpipe, switchyard } from './courses.mjs';
+import { featureScene, preview } from './preview.mjs';
+
+const out = process.argv[2] || 'docs';
+const manifest = join(out, 'pack.json');
+const pack = JSON.parse(readFileSync(manifest, 'utf8'));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const exportMap = (name, bytes, tagline, scene) => {
+  const key = hash(bytes).slice(0,16);
+  const file = 'maps/'+name+'.'+key+'.skate';
+  const item = {name, size:bytes.length, parts:[file], hash:key, tagline};
+  writeFileSync(join(out,file),bytes);
+  if(scene) {
+    const shot = preview(name,scene);
+    item.preview = 'images/'+name+'.'+hash(shot).slice(0,10)+'.png';
+    writeFileSync(join(out,item.preview),shot);
+    item.newPark = true;
+  }
+  const i=pack.maps.findIndex(m=>m.name===name);
+  if(i>=0)pack.maps[i]=item;
+  else pack.maps.push(item);
+  console.log('Park',name,key,bytes.length);
+};
+
+mkdirSync(join(out,'images'),{recursive:true});
+
+// The older clean pack starts over a void. Use the documented stadium floor
+// locator, facing down the clear approach. Guard binary offsets by full SHA.
+const mega=readFileSync(join(out,'maps','MegaPark.skate'));
+if(hash(mega)!=='0c540ff1173e4dec4fd13ca2a19a3b16d71080a05e3c6724b7f1b4194956f3f4') {
+  throw Error('Mega Park source changed. Check its spawn before rebuilding.');
+}
+[230.63,.48,-73.08,-Math.PI/2].forEach((v,i)=>mega.writeFloatLE(v,24+i*4));
+exportMap('MegaPark',mega,'Stadium floor · Open approach');
+
+for(const [make,label] of [
+  [summitRun,'18 m roll-in · Double jump · Vert finish'],
+  [switchyard,'Six-stair · Handrails · Twin hips'],
+  [riverpipe,'Full pipe · Twin halfpipes · Riverside rails'],
+]) {
+  const park=make();
+  exportMap(park.name,park.encode(),label,park);
+}
+
+// Fetch only the original author's pinned Blender Feature Park, never an
+// executable. A changed, truncated, or HTML response cannot be published.
+const upstream='https://raw.githubusercontent.com/SK8-ENGINE/SK8-Engine/311cd40e8a8f2c824586e4485f79d8aee8dcde8b/maps/blender_bake_showcase.skate';
+const source = process.argv[3] ? readFileSync(process.argv[3]) : execFileSync('curl',
+  ['--fail','--silent','--show-error','--retry','2','--max-time','35',upstream],{maxBuffer:1000000});
+if(hash(source)!=='f5d4147368f6fbfdd93a730c29a4acf032a5ffbf4604a1349f1c431f783f87bb') {
+  throw Error('Incorrect Feature Park version');
+}
+// Omit the single moving return door. Retain every static object, material,
+// rail and light. The browser runtime has no door controller and rejects it.
+const feature=Buffer.concat([source.subarray(0,443204),source.subarray(477776)]);
+feature.writeUInt32LE(0,256);
+feature.writeFloatLE(Math.PI,48); // face the obstacles instead of the perimeter
+exportMap('FeaturePark',feature,'Grind lab · 41 rail paths · Surface tests',featureScene(source));
+if(pack.maps.length!==new Set(pack.maps.map(m=>m.name)).size)throw Error('Duplicate park');
+writeFileSync(manifest,JSON.stringify(pack,null,1)+'\n');
+copyFileSync('ATTRIBUTION.md',join(out,'ATTRIBUTION.md'));

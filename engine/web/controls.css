@@ -41,8 +41,50 @@
   font: 13px/1.5 system-ui, sans-serif;
 }
 #game-control-status[hidden] { display: none; }
-#menu-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); overflow: hidden; }
+#menu-screen { padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); overflow-x: hidden; overflow-y: auto; }
 @media (max-width: 480px) {
   .game-controls { gap: 6px; }
   .game-control { padding: 9px 11px; font-size: 12px; }
+}
+
+#menu-screen { grid-template-rows:auto minmax(min-content,1fr) auto; gap:clamp(12px,2vh,24px); padding-bottom:clamp(14px,3vh,32px); }
+#new-parks { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:15px auto 20px; }
+#new-parks[hidden] { display:none; }
+#new-parks span, .new-flag { text-transform:uppercase; font-size:10px; font-weight:900; letter-spacing:.1em; }
+#new-parks span { margin-right:4px; color:#92e8ca; }
+#new-parks button, #park-list { border:1px solid #a8dfff5c; color:#e4f2ff; background:#132d43ed; cursor:pointer; border-radius:5px; font:650 12px/1.3 system-ui,sans-serif; }
+#new-parks button { padding:7px 12px; }
+#new-parks button[aria-pressed=true] { background:#a0efd7; color:#0c2c32; border-color:#b4ffdf; }
+#new-parks button:hover, #park-list:hover { border-color:#a0efd7; }
+.new-flag { position:absolute; top:14px; left:14px; border-radius:3px; padding:5px 9px; background:#a0efd7; color:#0b2e33; box-shadow:0 1px 5px #0004; }
+.park-description { flex:1; min-width:0; }
+.park-description p { margin:2px 0 0; font-size:12px; color:#c9ddeb; }
+.park-actions { display:flex; align-items:stretch; justify-content:center; gap:9px; width:100%; }
+#park-list { width:138px; padding:0 11px; }
+#park-list option { background:#112d44; color:#fff; }
+#menu-screen .preview-frame { max-height:clamp(160px,calc(100dvh - 495px),360px); }
+#menu-screen .park-details { min-height:79px; }
+#menu-screen .park-art { object-fit:contain; }
+@media(max-height:820px) {
+  #menu-screen { gap:10px; padding-top:65px; padding-bottom:12px; }
+  #menu-screen .eyebrow { display:none; }
+  #menu-screen .selector h1 { font-size:32px; margin:3px 0; }
+  #new-parks { margin:12px auto 15px; }
+  #menu-screen .preview-frame { max-height:clamp(145px,calc(100dvh - 410px),360px); }
+  #menu-screen .park-details { min-height:68px; padding-block:9px; }
+  #menu-screen .actions { margin-top:10px; }
+  #menu-screen .slide-nav { margin-top:8px; }
+}
+@media(max-width:600px) {
+  #new-parks { max-width:345px; }
+  #new-parks span { display:none; }
+  #new-parks button { width:45%; font-size:11px; padding:7px 2px; }
+  #menu-screen .park-details { gap:8px; }
+  .park-description p { font-size:11px; }
+  #menu-screen .park-size span { display:none; }
+  #menu-screen #start-game { min-width:0; padding-inline:16px; }
+  #park-list { width:112px; }
+  #menu-screen .park-details h2 { line-height:1.2; }
+  #menu-screen .park-size { font-size:10px; }
+  #menu-screen .input-note { font-size:10px; }
 }

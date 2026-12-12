@@ -370,13 +370,14 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('pack.json', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=parks1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
   const external = await externalMap(params, builtIn);
   const wanted = params.get('map') ?? pack.default;
   const map = external ? null : pack.maps.find((m) => m.name === wanted) ?? null;
+  if (!external && !map && wanted !== '__test') throw new Error('This park is unavailable. Choose a park from the list.');
 
   const engine = pack.engine;
   let total = pack.core.size + (map ? map.size : 0) + (external ? external.size : 0) + (engine ? engine.size : 0);
