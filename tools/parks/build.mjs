@@ -8,6 +8,7 @@ import { summitRun, riverpipe, switchyard } from './courses.mjs';
 import { canyonRush, neonBasin, skylineGap, snakeRun } from './expansion.mjs';
 import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
+import { dragonPeaks, sunsetKeys, rocketWorks, prismFalls } from './districts.mjs';
 import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
@@ -25,6 +26,7 @@ const exportMap = (name, bytes, tagline, scene, fresh = false) => {
     item.preview = 'images/'+name+'.'+hash(shot).slice(0,10)+'.png';
     writeFileSync(join(out,item.preview),shot);
     if (fresh) item.newPark = true;
+    if (scene.lines) item.lines=scene.lines;
   }
   const i=pack.maps.findIndex(m=>m.name===name);
   if(i>=0)pack.maps[i]=item;
@@ -56,10 +58,14 @@ for(const [make,label,fresh] of [
   [glacierRun,'54 m drop · Downhill halfpipe · Ice gates'],
   [tidalLoop,'46 m drop · 64 m full pipe · Pier jumps'],
   [voltageCity,'50 m drop · Three stair sets · Neon rails'],
-  [orbitStation,'Ring halfpipe · Dome transfers · Night session',true],
-  [emberCrater,'42 m drop · Twin launches · Volcano run',true],
-  [marketSteps,'Twin stair sets · Handrails · Fountain grinds',true],
-  [hangarEleven,'Indoor vert · Double coping · Spine transfers',true],
+  [orbitStation,'Ring halfpipe · Dome transfers · Night session'],
+  [emberCrater,'42 m drop · Twin launches · Volcano run'],
+  [marketSteps,'Twin stair sets · Handrails · Fountain grinds'],
+  [hangarEleven,'Indoor vert · Double coping · Spine transfers'],
+  [dragonPeaks,'760 m · 106 m drop · Mountain temples',true],
+  [sunsetKeys,'840 m · 120 m drop · Island piers',true],
+  [rocketWorks,'960 m · 138 m drop · Spaceport at dusk',true],
+  [prismFalls,'880 m · 124 m drop · Forest waterfalls',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);

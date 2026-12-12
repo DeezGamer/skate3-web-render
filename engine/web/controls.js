@@ -2,6 +2,7 @@ import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
+import { pickLine, travelMenu } from './travel-menu.js?v=lines1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -55,6 +56,8 @@ const info = document.getElementById('session-info');
 const save = document.getElementById('save-mods');
 const resume = document.getElementById('resume-game');
 const restart = document.getElementById('quick-restart');
+const teleport = document.getElementById('teleport');
+teleport.addEventListener('click',()=>pickLine(globalThis.SKATE_JUMP_PARKS,globalThis.SKATE_MAP_NAME,true));
 const grid = document.getElementById('mod-grid');
 const presetBar = document.getElementById('presets');
 const rows = new Map();
@@ -165,11 +168,13 @@ function setPaused(value) {
 function openMenu() {
   if (dialog.open || pauseButton.disabled) return;
   const map = globalThis.SKATE_MAP_NAME;
-  document.getElementById('session-context').textContent = ready && map ? globalThis.SKATE_CUSTOM?.title || mapTitle(map)
+  const stop = globalThis.SKATE_LINE;
+  document.getElementById('session-context').textContent = ready && map ? globalThis.SKATE_CUSTOM?.title || mapTitle(map) + (stop ? ' · '+stop.label : '')
     : online ? 'Online room' : 'Solo skating';
   document.getElementById('session-title').textContent = online ? 'Online session'
     : ready ? 'Paused' : 'Gameplay mods';
   document.getElementById('pause-actions').hidden = !ready;
+  teleport.hidden = !ready || !globalThis.SKATE_JUMP_PARKS?.length;
   document.getElementById('edit-park').hidden = !globalThis.SKATE_CUSTOM;
   document.getElementById('mod-settings').hidden = online;
   resume.textContent = online ? 'Back to game' : 'Resume';
@@ -206,7 +211,7 @@ document.getElementById('edit-park').addEventListener('click', () => {
 });
 document.getElementById('change-park').addEventListener('click', () => {
   const url = new URL(location.href);
-  for (const name of ['map','smap','mapurl','local','teleport','args']) url.searchParams.delete(name);
+  for (const name of ['map','smap','mapurl','local','teleport','args','line']) url.searchParams.delete(name);
   location.assign(url.href);
 });
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
@@ -226,6 +231,14 @@ function shortcut(event) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
   const letter = event.key?.toLowerCase();
   const p = event.code === 'KeyP' || letter === 'p';
+  if (travelMenu.open) {
+    if (event.key==='Escape' || p) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if(event.type==='keydown' && !event.repeat) travelMenu.close();
+    }
+    return;
+  }
   const r = event.code === 'KeyR' || letter === 'r';
   const t = event.code === 'KeyT' || letter === 't';
   if (r || t) {

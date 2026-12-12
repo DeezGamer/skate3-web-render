@@ -4,6 +4,7 @@
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
+import { destinations, setLineStart, addTravelStops } from './travel.js?v=lines1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { tuneSession } from './mods.js?v=tune1';
 import { localId, readProject, buildProject } from './park-model.js?v=maker1';
@@ -27,7 +28,7 @@ function returnToMenu() {
   const customId = localId(new URLSearchParams(location.search).get('local'));
   if (customId) { location.replace('./maker.html?v=maker1&id=' + customId); return; }
   const url = new URL(location.href);
-  for (const name of ['map', 'smap', 'mapurl', 'local']) url.searchParams.delete(name);
+  for (const name of ['map', 'smap', 'mapurl', 'local', 'line']) url.searchParams.delete(name);
   location.replace(`${url.pathname}${url.search}${url.hash}`);
 }
 globalThis.skateFatal = (message) => {
@@ -117,7 +118,7 @@ function go(param, value) {
   if (param === 'room') { url.searchParams.set('room', value); location.href = url.toString(); return; }
   // ?room= and ?relay= stay: switching map keeps you in the room (everyone
   // has to pick the same map to see each other).
-  for (const name of [...MAP_PARAMS, 'teleport', 'args']) url.searchParams.delete(name);
+  for (const name of [...MAP_PARAMS, 'teleport', 'args', 'line']) url.searchParams.delete(name);
   url.searchParams.set(param, value);
   location.href = url.toString();
 }
@@ -409,7 +410,7 @@ function setupRoomButton(params, mapLabel, builtIn) {
       else if (value.startsWith('join:')) {
         const [, code, map] = value.split(':');
         const url = new URL(location.href);
-        if (map) { for (const name of MAP_PARAMS) url.searchParams.delete(name); url.searchParams.set('map', map); }
+        if (map) { for (const name of [...MAP_PARAMS, 'line']) url.searchParams.delete(name); url.searchParams.set('map', map); }
         url.searchParams.set('room', code);
         location.href = url.toString();
       }
@@ -429,7 +430,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=tune1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=lines1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
@@ -438,10 +439,13 @@ async function main() {
   const map = external ? null : pack.maps.find((m) => m.name === wanted) ?? null;
   if (!external && !map && wanted !== '__test') throw new Error('This park is unavailable. Choose a park from the list.');
 
+  globalThis.SKATE_JUMP_PARKS = pack.maps.filter(item => item.lines?.length);
+  const line = params.get('line');
+  const stop = destinations(map).find(item => item.id === line);
   const engine = pack.engine;
   let total = pack.core.size + (map ? map.size : 0) + (external ? external.size : 0) + (engine ? engine.size : 0);
   let done = 0;
-  const shown = external ? external.label : map ? mapTitle(map.name) : 'Test world';
+  const shown = external ? external.label : map ? mapTitle(map.name) + (stop ? ' · ' + stop.label : '') : 'Test world';
   document.getElementById('loading-title').textContent = `Loading ${shown}`;
   const updateProgress = () => {
     const percent = total > 0 ? Math.min(100, 100 * done / total) : 0;
@@ -491,6 +495,17 @@ async function main() {
     console.warn(error);
     globalThis.SKATE_MOD_WARNING = 'Mods could not load. This run uses the original physics.';
   }
+  if (map?.lines?.length) {
+    globalThis.SKATE_LINE = setLineStart(map,mapBytes,line);
+    // The .skate spawn already points to the selected deck. Disable the
+    // automatic first-destination jump while keeping native travel available.
+    globalThis.SKATE_TELEPORT = 'none';
+    try {
+      globalThis.SKATE_NATIVE_TRAVEL = addTravelStops(pack,core,map);
+    } catch (error) {
+      console.warn('Native travel unavailable. Use the pause menu.',error);
+    }
+  }
   globalThis.SKATE_PACK = core;
   globalThis.SKATE_MAP_LIST = pack.maps.map((m) => m.name);
   if (map || external) {
@@ -519,7 +534,7 @@ async function main() {
   if (params.has('debugkeys')) {
     for (const t of ['keydown', 'keyup']) addEventListener(t, (e) => console.log(`${t} ${e.code} target=${e.target.id || e.target.tagName}`), true);
   }
-  if (params.has('teleport')) globalThis.SKATE_TELEPORT = params.get('teleport') || 'none';
+  if (!map?.lines?.length && params.has('teleport')) globalThis.SKATE_TELEPORT = params.get('teleport') || 'none';
   const extra = params.get('args');
   if (extra) globalThis.SKATE_ARGS = JSON.parse(extra);
 

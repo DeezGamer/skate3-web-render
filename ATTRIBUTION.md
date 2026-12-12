@@ -19,7 +19,8 @@ The repositories do not expose an SPDX license in the GitHub metadata consulted.
 - Canyon Rush, Neon Basin, Skyline Gap and Snake Run are original layouts made for this site.
 - Cloudbreaker, Glacier Run, Tidal Loop and Voltage City are original mega parks. The map maker includes an editable original starter layout called Breakwater.
 - Orbit Station, Ember Crater, Market Steps and Hangar Eleven are original fan parks created for this site. They contain no retail DLC maps.
-- All sixteen expansion previews use the playable meshes and simplified lighting.
+- Dragon Peaks, Sunset Keys, Rocket Works and Prism Falls are original jump parks. Each has four routes with top and midpoint starts. Each elevation graph uses the points that define the rideable ramps.
+- All twenty expansion previews use the playable meshes and simplified lighting.
 - The corrected Mega Park start uses the [documented stadium locator](https://github.com/JohnUzoka/skate-3-rust-engine-nx/blob/HEAD/docs/hails-additions/04-map-spawns.md), checked against the collision data in this build.
 
 ### Feature Park project license

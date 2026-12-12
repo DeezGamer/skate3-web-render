@@ -1,12 +1,15 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
 import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=maker1';
 import { createView } from './park-view.js?v=maker1';
+import { pickLine, travelMenu } from './travel-menu.js?v=lines1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
 const dots = document.getElementById('map-dots');
 const position = document.getElementById('map-position');
 const start = document.getElementById('start-game');
+const lines = document.getElementById('pick-line');
+lines.addEventListener('click',()=>pickLine(maps,maps[active].name));
 const status = document.getElementById('menu-status');
 const previous = document.getElementById('previous-map');
 const next = document.getElementById('next-map');
@@ -41,7 +44,7 @@ function render() {
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.newPark ? '<span class="new-flag">New park</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
+      ${map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
@@ -54,6 +57,7 @@ function render() {
   maker.href = './maker.html?v=maker1' + (map.custom ? '&id=' + map.custom : '');
   maker.lastChild.textContent = map.custom ? 'Edit park' : 'Map maker';
   start.disabled = false;
+  lines.hidden = !map.lines?.length;
   if (map.custom) {
     try {
       const park = readProject(map.custom);
@@ -122,12 +126,12 @@ start.addEventListener('click', () => {
     return;
   }
   const url = new URL(location.href);
-  for (const key of ['map', 'smap', 'mapurl', 'local']) url.searchParams.delete(key);
+  for (const key of ['map', 'smap', 'mapurl', 'local','line']) url.searchParams.delete(key);
   url.searchParams.set('map', map.name);
   location.assign(url.toString());
 });
 addEventListener('keydown', (event) => {
-  if (screen.hidden || document.getElementById('session-menu').open || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
+  if (screen.hidden || travelMenu.open || document.getElementById('session-menu').open || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
   if (event.key === 'ArrowLeft') { event.preventDefault(); choose(active - 1); }
   else if (event.key === 'ArrowRight') { event.preventDefault(); choose(active + 1); }
   else if (event.key === 'Enter' && !start.disabled && !event.target.closest?.('button,a')) {
@@ -139,7 +143,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=tune1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=lines1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];

@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  DragonPeaks:[[64,135,-297],[-35,66,-208],75],
+  SunsetKeys:[[-38,135,-325],[-116,68,-198],74],
+  RocketWorks:[[87,136,-356],[23,88,-251],76],
+  PrismFalls:[[-80,122,-316],[-21,69,-224],80],
   EmberCrater:[[15,40,-78],[-5,22,-1],67],
   HangarEleven:[[11,10,-26],[-5,3,6],80],
   MarketSteps:[[-18,6,24],[0,2,-4],72],

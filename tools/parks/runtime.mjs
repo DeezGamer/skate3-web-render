@@ -23,7 +23,7 @@ export function bindGameClock(source) {
 
 // Find the settings within the pack directory. Resolve fields by type, class
 // and mode, not by byte positions from a previous engine build.
-function findSettings(bytes) {
+function findAsset(bytes, path) {
   if (bytes.toString('ascii',0,5) !== 'SKPK1') throw Error('Unknown core pack');
   let pos = 12;
   for (let i = 0; i < bytes.readUInt32LE(8); i++) {
@@ -34,13 +34,13 @@ function findSettings(bytes) {
     const size = Number(bytes.readBigUInt64LE(pos));
     pos += 8;
     if (pos+size > bytes.length) throw Error('Invalid pack length');
-    if (name.endsWith('/skater-collections.json')) {
+    if (name.endsWith(path)) {
       // latin1 keeps one code unit per byte for the ASCII field offsets.
       return [pos, bytes.toString('latin1',pos,pos+size)];
     }
     pos += size;
   }
-  throw Error('Missing skater settings');
+  throw Error('Missing asset ' + path);
 }
 
 export function buildTuning(bytes, core) {
@@ -48,7 +48,7 @@ export function buildTuning(bytes, core) {
       !createHash('sha256').update(bytes).digest('hex').startsWith(core.hash)) {
     throw Error('Core pack does not match its manifest');
   }
-  const [start, data] = findSettings(bytes);
+  const [start, data] = findAsset(bytes,'/skater-collections.json');
   const defaults = Object.fromEntries(mods.filter(m => !m.live).map(m => [m.id, m.start/100]));
   const changes = Object.fromEntries(Object.keys(defaults).map(name => [name, []]));
   function scale(mod, group, mode, name, vector = false) {
@@ -94,5 +94,7 @@ export function prepareRuntime(out, pack) {
   const parts = pack.core.parts.map(file => readFileSync(join(out,file)));
   const core = parts.length === 1 ? parts[0] : Buffer.concat(parts);
   pack.tuning = buildTuning(core, pack.core);
+  const [offset, json] = findAsset(core,'/private/teleports.json');
+  pack.travel = {offset, size:json.length, hash:pack.core.hash};
   writeFileSync(source,glue);
 }
