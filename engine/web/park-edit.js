@@ -1,4 +1,4 @@
-import { clamp, extent, rad, transform } from './park-model.js?v=studio1';
+import { clamp, extent, rad, transform } from './park-model.js?v=build2';
 
 // Work from a common snapshot on each drag. Clamp the group together so
 // dragging against the boundary never squashes the space between ramps.

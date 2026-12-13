@@ -15,7 +15,7 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' differs from '+b);
 test('classic projects stay compatible while XL pieces retain their positions',()=>{
   const old=newPark();delete old.lot;
   assert.equal(validatePark(old).lot,'classic');
-  assert.equal(partKeys.length,24);
+  assert.equal(partKeys.length,30);
   assert.equal(limit,240);
   const park={...old,lot:'xl',pieces:[piece('bench',130,140)]};
   assert.deepEqual(validatePark(park),park);

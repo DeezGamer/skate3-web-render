@@ -1,11 +1,13 @@
+import { initBuilder } from './line-builder.js?v=build2';
+import { drops } from './workshop-stops.js?v=build2';
 import {
   themes,parts,paints,palette,partKeys,limit,piece,fit,gridStep,clamp,launchPoint,
   newPark,validatePark,spawnCheck,readProject,listProjects,saveProject,removeProject,
   newId,validId,skateUrl,buildProject,lots,lotOf
-} from './park-model.js?v=studio1';
-import { createView,drawIcon } from './park-view.js?v=studio1';
-import { boxOf, within, translate, rotateGroup, copies, magnet, below } from './park-edit.js?v=studio1';
-import { presets, makePreset } from './park-presets.js?v=studio1';
+} from './park-model.js?v=build2';
+import { createView,drawIcon } from './park-view.js?v=build2';
+import { boxOf, within, translate, rotateGroup, copies, magnet, below } from './park-edit.js?v=build2';
+import { presets, makePreset } from './park-presets.js?v=build2';
 
 const $=id=>document.getElementById(id);
 const canvas=$('world'), camera=createView(canvas), view=camera.view;
@@ -58,7 +60,7 @@ function save(manual=false) {
     url.searchParams.delete('template');
     url.searchParams.set('id',id);
     history.replaceState(null,'',url.href);
-    document.querySelector('.back').href='./?v=studio1&show='+id;
+    document.querySelector('.back').href='./?v=build2&show='+id;
     dirty=false;
     $('saved').textContent='Saved on device';
     if(manual)flash('Saved to My parks');
@@ -123,7 +125,7 @@ function switchProject(next,nextId=null,isSaved=false) {
     url.searchParams.delete('id');$('saved').textContent='Autosave on edit';
   }
   history.replaceState(null,'',url.href);
-  document.querySelector('.back').href='./?v=studio1'+(isSaved?'&show='+id:'');
+  document.querySelector('.back').href='./?v=build2'+(isSaved?'&show='+id:'');
   view.turn=34;view.tilt=39;
   camera.fit(project);
   refresh();
@@ -183,7 +185,7 @@ function refresh() {
   $('editor').hidden=!obj;
   $('help').hidden=!!obj;
   $('paint').hidden=isSpawn;
-  $('set-start').hidden=!!brush||group||!['drop','mega'].includes(obj?.kind);
+  $('set-start').hidden=!!brush||group||!drops.includes(obj?.kind);
   $('stack').hidden=!!brush||group||isSpawn||!obj||below(obj,project.pieces)===null;
   $('delete').parentNode.hidden=isSpawn||!!brush;
   if(obj)for(const [key,{row,number,range}] of metrics) {
@@ -194,7 +196,7 @@ function refresh() {
     for(const input of [range,number]) {
       input.min=angle||lift?0:parts[obj.kind][2][idx];
       input.max=angle?360:lift?36:parts[obj.kind][3][idx];
-      input.step=angle ? 1 : (['rail','rainbow','snake'].includes(obj.kind)||lift ? .05 : .1);
+      input.step=angle ? 1 : (['rail','rainbow','snake','kink'].includes(obj.kind)||lift ? .05 : .1);
       input.value=+obj[key].toFixed(2);
     }
   }
@@ -210,9 +212,9 @@ function refresh() {
 }
 
 const categories={
-  ramps:['drop','kicker','table','quarter','spine','bank','hip','mega','volcano'],
-  street:['stairs','rail','rainbow','snake','ledge','curve','deck','bench','tree'],
-  flow:['half','bowl','bridge','loop','tunnel','rollers'],
+  ramps:['drop','kicker','table','quarter','spine','bank','hip','mega','volcano','cascade','speedbox'],
+  street:['stairs','rail','rainbow','snake','ledge','curve','deck','bench','tree','kink'],
+  flow:['half','bowl','bridge','loop','tunnel','rollers','channel','wallride','canyon'],
 };
 function updatePalette() {
   const query=$('search').value.trim().toLowerCase();
@@ -491,6 +493,15 @@ function showFiles() {
     p.textContent='No saved parks yet. Changes save automatically.';$('files').append(p);
   }
 }
+initBuilder({camera:createView,open:generated=>{
+  if(dirty&&!save())return false;
+  switchProject(generated);
+  view.turn=-67;
+  view.tilt=31;
+  camera.fit(project);
+  if(save())flash('Line park saved · Select any piece to edit it');
+  return true;
+}});
 function openTemplate(key) {
   if(dirty&&!save())return;
   const {project:copy}=makePreset(key);
@@ -503,7 +514,7 @@ function openTemplate(key) {
 for(const [key,preset] of Object.entries(presets)) {
   const tile=document.createElement('button'),img=document.createElement('img');
   const label=document.createElement('strong'),desc=document.createElement('small');
-  img.alt='';img.src='./images/'+key+'-template.png?v=studio1';img.loading='lazy';
+  img.alt='';img.src='./images/'+key+'-template.png?v=build2';img.loading='lazy';
   label.textContent=preset.title;desc.textContent=preset.tagline;
   tile.append(img,label,desc);tile.onclick=()=>openTemplate(key);
   $('starter-grid').append(tile);

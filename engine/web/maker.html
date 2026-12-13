@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>Map maker · Skate3Web</title>
-<link rel="stylesheet" href="./maker.css?v=studio1">
+<link rel="stylesheet" href="./maker.css?v=build2">
 </head>
 <body>
 <header class="top">
-  <a class="back" href="./?v=studio1" aria-label="Back to parks"><span>‹</span> Parks</a>
+  <a class="back" href="./?v=build2" aria-label="Back to parks"><span>‹</span> Parks</a>
   <h1>Map maker</h1>
   <div class="project-name">
     <input id="title" aria-label="Park name" autocomplete="off" maxlength="36" placeholder="Untitled park">
@@ -33,6 +33,7 @@
       <button id="build-tab" aria-pressed="true">Pieces</button>
       <button id="scene-tab" aria-pressed="false">In park</button>
     </div>
+    <button id="build-lines" class="wide">＋ Generate a line park</button>
     <input id="search" type="search" aria-label="Find pieces" placeholder="Find a piece…" autocomplete="off">
     <div id="categories" aria-label="Piece categories">
       <button data-section="all" aria-pressed="true">All</button>
@@ -106,6 +107,7 @@
         <option value="classic">Classic · 120 × 200 m</option>
         <option value="plaza">Plaza · 220 × 240 m</option>
         <option value="xl">XL · 310 × 350 m</option>
+        <option value="mega">Mega · 420 × 1,200 m</option>
       </select>
       <div class="snaprow"><label for="snap">Grid snap</label>
         <select id="snap"><option value="1">1 m</option><option value=".25">0.25 m</option><option value="2">2 m</option><option value=".01">Off</option></select>
@@ -115,9 +117,32 @@
     <button id="shortcuts" class="wide">Controls &amp; tips</button>
   </aside>
 </main>
+<dialog id="line-builder" aria-labelledby="builder-title">
+  <div class="cap"><h2 id="builder-title">Generate a line park</h2><button class="close" aria-label="Close line builder">×</button></div>
+  <p>Set up a 1.2 km park. Every piece stays editable and your current park stays separate.</p>
+  <canvas id="builder-view" aria-label="Live 3D preview of generated park"></canvas>
+  <div id="builder-grid">
+    <label>Terrain<select id="builder-style">
+      <option value="mix">All terrain</option><option value="air">Big air</option>
+      <option value="flow">Flow park</option><option value="rails">Rail yard</option>
+    </select></label>
+    <label>Parallel lines<select id="builder-lanes">
+      <option>1</option><option>2</option><option selected>3</option><option>4</option>
+    </select></label>
+    <label>Environment<select id="builder-theme"></select></label>
+    <label>Layout number<input type="number" min="1" max="9999" step="1" id="builder-seed" value="47"></label>
+    <label class="builder-height">Starting drop <output id="builder-rise" for="builder-height">42 m</output>
+      <input id="builder-height" type="range" min="12" max="50" value="42">
+    </label>
+  </div>
+  <p id="builder-status" role="status"></p>
+  <div class="rows"><button id="builder-shuffle">Shuffle layout</button>
+    <button id="builder-create" class="primary">Create new park</button></div>
+</dialog>
 <dialog id="starters" aria-labelledby="starter-title">
   <div class="cap"><h2 id="starter-title">Start from a park</h2><button class="close" aria-label="Close templates">×</button></div>
   <p>Open an editable copy. Your current park stays in My parks after you save it.</p>
+  <button type="button" id="template-lines" class="wide">Generate a 1.2 km line park</button>
   <div id="starter-grid"></div>
   <div class="rows">
     <button id="empty-park">Blank park</button>
@@ -143,12 +168,13 @@
 <dialog id="guide">
   <div class="cap"><h2>Controls &amp; tips</h2><button class="close" aria-label="Close tips">×</button></div>
   <p>Choose a piece and click on the grid. Click and drag an existing piece to move it. Use the arrow keys to nudge your selection.</p>
+  <p>Generate a line park for up to four full runs. Use a roll-in, mega jump or double mega as a start. The pause menu automatically lists up to 12 clear starts including the flag. Use G to return to a marker saved with M.</p>
   <p>Drag open ground to pan. Right-drag to orbit, scroll to zoom, or use the view buttons. Top view makes it easier to line up jumps.</p>
   <p>Press Q or E to rotate by 15°, R for 90°, Delete to remove, and Esc to cancel. Use Ctrl or ⌘ with D to duplicate, Z to undo and Shift + Z to redo.</p>
   <p>Shift-click pieces to select several. Use B for a selection box, Ctrl or ⌘ + A for all, and F to focus. Copy and paste selections with Ctrl or ⌘ + C and V, even across parks in this tab.</p>
   <p>Snap edges joins matching edge centers. Hold Alt to bypass it. Use Repeat placement to stamp the same piece until Esc. Place a rail on top of a platform and click <b>Set on platform</b> to match its height.</p>
   <p>Choose <b>Start on this ramp</b> for a roll-in or mega jump. Templates open as separate copies. Export a project for editing or a .skate for playing. Your gameplay mods work in solo builds.</p>
 </dialog>
-<script type="module" src="./maker.js?v=studio1"></script>
+<script type="module" src="./maker.js?v=build2"></script>
 </body>
 </html>

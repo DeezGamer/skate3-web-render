@@ -1,6 +1,6 @@
 import { mapPoint } from './ride-stats.js?v=ride1';
 import { mapTitle } from './map-art.js';
-import { lineURL } from './travel.js?v=ride1';
+import { lineURL } from './travel.js?v=build2';
 
 export const travelMenu=document.getElementById('travel-menu');
 const parks=document.getElementById('travel-parks');
@@ -83,7 +83,7 @@ function showSpots(map,position) {
     dot.style.left=x+'%';
     dot.style.top=y+'%';
   }
-  image.alt='Overhead map of '+mapTitle(map.name);
+  image.alt='Overhead map of '+(map.title||mapTitle(map.name));
   pins.replaceChildren();
   rows.replaceChildren();
   districts.replaceChildren();
@@ -155,7 +155,7 @@ export function pickDestination(maps,current,paused=false,position=null) {
     districts.hidden=!map.districts;
     parks.hidden=parks.children.length===1;
     for(const b of parks.children)b.setAttribute('aria-pressed',String(b.dataset.name===map.name));
-    document.getElementById('travel-name').textContent=mapTitle(map.name);
+    document.getElementById('travel-name').textContent=map.title||mapTitle(map.name);
     document.getElementById('travel-details').textContent=map.tagline;
     overview.style.backgroundImage='linear-gradient(90deg,#061829f2,#061829af 42%,#06182915),url("'+map.preview+'")';
     spots.hidden=!free;
@@ -179,7 +179,7 @@ export function pickDestination(maps,current,paused=false,position=null) {
     parks.replaceChildren(...group.map(map=>{
       const b=document.createElement('button');
       b.type='button';
-      b.textContent=mapTitle(map.name);
+      b.textContent=map.title||mapTitle(map.name);
       b.dataset.name=map.name;
       b.addEventListener('click',()=>select(map));
       return b;

@@ -146,7 +146,7 @@ function wheel(p,x,z,r) {
 export function addBackdrop(p,theme,X,Z) {
   const water=['coast','pier'].includes(theme);
   const env=water?'teal':theme==='ridge'?'grass':theme==='alpine'?'snow':theme==='race'?'timber':'slate';
-  p.strip(env,-600,600,-600,600,water?-3:-.65,water?-3:-.65,false);
+  p.strip(env,-600,600,-Math.max(600,Z+300),Math.max(600,Z+300),water?-3:-.65,water?-3:-.65,false);
   for(const s of [-1,1]) {
     if(theme==='metro') {
       for(let j=-6;j<=6;j++) {

@@ -1,4 +1,4 @@
-// The only allowed destinations are authored starts from the built catalog.
+// Only catalog starts or ground-checked workshop ramps may be selected.
 // A URL can pick one by ID, never supply coordinates or write arbitrary data.
 export const destinations = map => map?.spots || (map?.lines || []).flatMap(line =>
   line.stops ? line.stops.map(({id,label,start})=>({id,label:line.title+' · '+label,start})) : [
@@ -10,7 +10,10 @@ export function lineURL(href, map, id) {
   if (!destinations(map).some(stop=>stop.id===id)) throw Error(map?.spots?'Unknown spot':'Unknown jump line');
   const url=new URL(href);
   for (const name of ['local','smap','mapurl','args','teleport','show','line','spot']) url.searchParams.delete(name);
-  url.searchParams.set('map',map.name);
+  if(map.custom) {
+    url.searchParams.delete('map');
+    url.searchParams.set('local','maker_'+map.custom);
+  } else url.searchParams.set('map',map.name);
   url.searchParams.set(map.spots?'spot':'line',id);
   return url.href;
 }

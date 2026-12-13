@@ -212,3 +212,15 @@ h1 {white-space:nowrap}
   .viewbar .group {gap:0}
   .viewbar .group button {font-size:11px;padding:5px}
 }
+#build-lines,#template-lines { border-color:#497f86; background:#183c46; color:#a7f8d9; }
+#build-lines { margin:10px 0 0; padding-inline:4px; font-size:12px; }
+#line-builder { width:min(610px,calc(100vw - 22px)); }
+#builder-view { display:block; width:100%; height:clamp(142px,27vh,244px); margin:14px 0; border-radius:9px; border:1px solid var(--edge); background:#091c2f; }
+#builder-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; }
+#builder-grid label { display:grid; gap:6px; font-size:12px; font-weight:700; color:#b1c9dc; }
+#builder-grid select,#builder-seed { width:100%; min-width:0; height:38px; padding:7px 10px; color:var(--fg); background:#152d41; border:1px solid #36506a; border-radius:6px; font-size:13px; }
+#builder-grid .builder-height { grid-column:1/-1; grid-template-columns:1fr auto; }
+#builder-rise { color:var(--mint); }
+#builder-height { width:100%; grid-column:1/-1; accent-color:var(--mint); }
+#builder-status { margin:10px 0; color:var(--ice); font-size:12px; }
+#line-builder .rows button { flex:1; }

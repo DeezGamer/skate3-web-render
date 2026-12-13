@@ -1,8 +1,8 @@
 import { finder } from './park-finder.js?v=ride1';
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
-import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=studio1';
-import { createView } from './park-view.js?v=studio1';
-import { pickDestination, travelMenu } from './travel-menu.js?v=ride1';
+import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=build2';
+import { createView } from './park-view.js?v=build2';
+import { pickDestination, travelMenu } from './travel-menu.js?v=build2';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -55,7 +55,7 @@ function render() {
       <p class="park-size">${map.custom ? map.count+' pieces' : size+' <span>download</span>'}</p>
     </div>`;
   const maker = document.getElementById('map-maker');
-  maker.href = './maker.html?v=studio1' + (map.custom ? '&id=' + map.custom :
+  maker.href = './maker.html?v=build2' + (map.custom ? '&id=' + map.custom :
     map.remix ? '&template=' + encodeURIComponent(map.name) : '');
   maker.lastChild.textContent = map.custom ? 'Edit park' : map.remix ? 'Remix park' : 'Map maker';
   maker.title = map.remix ? 'Open an editable copy in the map maker' : '';

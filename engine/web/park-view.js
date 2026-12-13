@@ -1,5 +1,5 @@
 import { normal } from './park-kit.js?v=maker1';
-import { pieceMesh, themes, rad, transform, spawnCheck, clamp, lotOf } from './park-model.js?v=studio1';
+import { pieceMesh, themes, rad, transform, spawnCheck, clamp, lotOf } from './park-model.js?v=build2';
 
 // Orthographic editor, rendered entirely in the browser. A depth and pick
 // buffer keep the visible triangle and the draggable object in agreement.
@@ -38,7 +38,7 @@ function slab(ctx,cam,theme,{x:X,z:Z}) {
   const color={coast:'#697f94',night:'#343755',autumn:'#987671',alpine:'#7296ad',
     ridge:'#779590',metro:'#303752',race:'#605f76',pier:'#ba9b7c'}[theme];
   line(ctx,top,color,0,true);
-  const inc=k>=5?2:5;
+  const inc=k<.75?20:k<2?10:k>=5?2:5;
   for(let x=-Z;x<=Z;x+=inc) {
     const major=x%10===0;
     const c=major?'#b5ddf438':'#d6eaff19';
@@ -170,7 +170,7 @@ export function createView(canvas) {
     const [left,top]=[0,1].map(i=>Math.min(...pix.map(p=>p[i])));
     const [right,bottom]=[0,1].map(i=>Math.max(...pix.map(p=>p[i])));
     [view.x,view.z]=unit.floor((left+right)/2,(top+bottom)/2);
-    view.zoom=clamp(Math.min(w*.83/Math.max(16,right-left),h*.78/Math.max(16,bottom-top)),.25,40);
+    view.zoom=clamp(Math.min(w*.83/Math.max(16,right-left),h*.78/Math.max(16,bottom-top)),.07,40);
     resize();
   }
   function draw(project,selected=-2,ghost=null,indices=[],joint=null) {
@@ -239,7 +239,7 @@ export function createView(canvas) {
     return camera(canvas.clientWidth,canvas.clientHeight,view).floor(x,y);
   }
   function zoom(f,x=canvas.clientWidth/2,y=canvas.clientHeight/2) {
-    const [a,b]=floor(x,y); view.zoom=clamp(view.zoom*f,.25,56);
+    const [a,b]=floor(x,y); view.zoom=clamp(view.zoom*f,.07,56);
     const [c,d]=floor(x,y);view.x+=a-c;view.z+=b-d;
   }
   function inBox(a,b) {

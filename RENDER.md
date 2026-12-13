@@ -70,9 +70,13 @@ The loader applies the spawn and the current park's destinations to in-memory se
 
 ## Map maker
 
-Select **Remix park** on Metro Exchange, Pine Ridge, Carnival Pier or Dust Circuit. You can also choose **Templates** in the editor. Each copy gets its own save when you edit it or press **Save**. The original park keeps its six teleport destinations. Each custom build uses your start flag.
+Select **Remix park** on Metro Exchange, Pine Ridge, Carnival Pier or Dust Circuit. You can also choose **Templates** in the editor. Each copy gets its own save when you edit it or press **Save**. The original park keeps its six teleport destinations. Each custom build uses your start flag unless you pick another clear drop-in.
 
-Choose from 24 piece types and three lot sizes. The largest floor measures 310 × 350 m and the limit is 240 pieces. Legacy saves open on the classic floor. Downsizing requires the pieces and the start flag to fit.
+**Generate a line park** creates a new editable park on the 1.2 km lot. Pick one to four lines, a terrain style, environment, layout number and drop height. The preview updates before you create a park. Reuse the same settings and layout number for an identical design. Each run starts with a double mega ramp. All generated pieces can be selected, moved and resized like any other piece.
+
+Use **P → Teleport** while playtesting to switch between clear roll-ins, mega jumps and double mega ramps. Up to 12 destinations, including the start flag, appear on the local plan. **R** uses the most recently chosen drop-in. The editable project keeps its original flag. A standalone .skate download uses the flag.
+
+Choose from 30 piece types and four lot sizes. The Mega lot measures 420 × 1,200 m and the limit is 240 pieces. Legacy saves open on the classic floor. Downsizing requires the pieces and the start flag to fit.
 
 - Search **Pieces** to add something. Use **In park** to select an object even when another object hides it.
 - Shift-click several pieces or press **B** to drag a selection box. Press **F** to focus. Move, paint, duplicate, rotate and undo whole sections together.

@@ -1,6 +1,6 @@
 import { recordVisit } from './park-finder.js?v=ride1';
 import { RideBook, clockText, distanceText, speedText, courseFor, locate, rideSample, mapPoint } from './ride-stats.js?v=ride1';
-import { destinations, lineURL } from './travel.js?v=ride1';
+import { destinations, lineURL } from './travel.js?v=build2';
 import { settings, online } from './mods.js?v=tune1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { mapTitle } from './map-art.js';
@@ -200,7 +200,7 @@ export function rideControls({showNotice,closeMenu,focusGame}) {
   function start() {
     api=globalThis.SKATE_RIDE;
     if(!api)return;
-    recordVisit(globalThis.SKATE_MAP_NAME);
+    recordVisit(globalThis.SKATE_CUSTOM?'Custom_'+globalThis.SKATE_CUSTOM.id:globalThis.SKATE_MAP_NAME);
     map=globalThis.SKATE_TRAVEL_PARKS?.find(m=>m.name===globalThis.SKATE_MAP_NAME);
     $('ride-map').hidden=!map?.overview;
     if(map?.overview)$('ride-image').src=map.overview;

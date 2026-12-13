@@ -65,3 +65,6 @@
   #menu-screen .slide-nav { margin-top:8px; }
   #menu-screen .slide-nav button { height:30px; }
 }
+
+#travel-parks button { overflow:hidden; text-overflow:ellipsis; }
+#travel-name { overflow-wrap:anywhere; }

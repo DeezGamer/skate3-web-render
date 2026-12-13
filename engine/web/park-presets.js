@@ -1,4 +1,4 @@
-import { piece, rad, validatePark, spawnCheck } from './park-model.js?v=studio1';
+import { piece, rad, validatePark, spawnCheck } from './park-model.js?v=build2';
 
 // A preset is the source of both the published level and its editable copy.
 // Nothing from a player's local save is ever written back to these layouts.

@@ -1,13 +1,14 @@
+import { workshopMap } from './workshop-stops.js?v=build2';
 // Downloads core.pack + one map (see tools/web_pack.py), hands the bytes to
 // the wasm module as globals (crates/skate-game/src/web.rs), then starts it.
 // The map is one of the pack's own, a community map fetched from
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
-import { destinations, setLineStart, addTravelStops } from './travel.js?v=ride1';
+import { destinations, setLineStart, addTravelStops } from './travel.js?v=build2';
 import { gameClock } from './game-clock.js?v=tune1';
 import { tuneSession } from './mods.js?v=tune1';
-import { localId, readProject, buildProject } from './park-model.js?v=studio1';
+import { localId, readProject, buildProject } from './park-model.js?v=build2';
 
 const statusEl = document.getElementById('status');
 const barEl = document.getElementById('progress');
@@ -20,7 +21,7 @@ function status(text) {
 }
 function returnToMenu() {
   const customId = localId(new URLSearchParams(location.search).get('local'));
-  if (customId) { location.replace('./maker.html?v=studio1&id=' + customId); return; }
+  if (customId) { location.replace('./maker.html?v=build2&id=' + customId); return; }
   const url = new URL(location.href);
   for (const name of ['map', 'smap', 'mapurl', 'local', 'line', 'spot']) url.searchParams.delete(name);
   location.replace(`${url.pathname}${url.search}${url.hash}`);
@@ -205,7 +206,7 @@ async function externalMap(params, taken) {
     park.name = name;
     const data = park.encode();
     globalThis.SKATE_CUSTOM = {id:projectId, title:project.title};
-    return {name, label:project.title, key:'maker-' + projectId, size:data.length, data};
+    return {name, label:project.title, key:'maker-' + projectId, size:data.length, data, travel:workshopMap(project,projectId,name,data.length)};
   }
   if (local) return { name: safeName(local, taken), label: `${local} (your file)`, key: 'local-map', size: 0, url: null };
   return null;
@@ -433,8 +434,10 @@ async function main() {
   if (!external && !map && wanted !== '__test') throw new Error('This park is unavailable. Choose a park from the list.');
 
   globalThis.SKATE_TRAVEL_PARKS = pack.maps.filter(item => item.lines?.length || item.spots?.length);
-  const destination = params.get(map?.spots ? 'spot' : 'line');
-  const stops = destinations(map);
+  const travelMap=external?.travel || map;
+  if(external?.travel)globalThis.SKATE_TRAVEL_PARKS.unshift(travelMap);
+  const destination = params.get(travelMap?.spots ? 'spot' : 'line');
+  const stops = destinations(travelMap);
   const stop = stops.find(item => item.id === destination) || stops[0];
   const engine = pack.engine;
   let total = pack.core.size + (map ? map.size : 0) + (external ? external.size : 0) + (engine ? engine.size : 0);
@@ -489,12 +492,12 @@ async function main() {
     globalThis.SKATE_MOD_WARNING = 'Mods could not load. This run uses the original physics.';
   }
   if (stops.length) {
-    globalThis.SKATE_LINE = setLineStart(map,mapBytes,destination);
+    globalThis.SKATE_LINE = setLineStart(travelMap,mapBytes,destination);
     // The .skate spawn already points to the selected deck. Disable the
     // automatic first-destination jump while keeping native travel available.
     globalThis.SKATE_TELEPORT = 'none';
     try {
-      globalThis.SKATE_NATIVE_TRAVEL = addTravelStops(pack,core,map);
+      globalThis.SKATE_NATIVE_TRAVEL = addTravelStops(pack,core,travelMap);
     } catch (error) {
       console.warn('Native travel unavailable. Use the pause menu.',error);
     }

@@ -1,9 +1,9 @@
-import { rideControls } from './ride.js?v=ride1';
+import { rideControls } from './ride.js?v=build2';
 import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickDestination, travelMenu } from './travel-menu.js?v=ride1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=build2';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -173,7 +173,7 @@ function openMenu() {
   if (dialog.open || pauseButton.disabled) return;
   const map = globalThis.SKATE_MAP_NAME;
   const stop = globalThis.SKATE_LINE;
-  document.getElementById('session-context').textContent = ready && map ? globalThis.SKATE_CUSTOM?.title || mapTitle(map) + (stop ? ' · '+stop.label : '')
+  document.getElementById('session-context').textContent = ready && map ? (globalThis.SKATE_CUSTOM?.title || mapTitle(map)) + (stop ? ' · '+stop.label : '')
     : online ? 'Online room' : 'Solo skating';
   document.getElementById('session-title').textContent = online ? 'Online session'
     : ready ? 'Paused' : 'Gameplay mods';
@@ -215,9 +215,9 @@ window.addEventListener('skate-return', returnToStart);
 restart.addEventListener('click', returnToStart);
 document.getElementById('restart-park').addEventListener('click', returnToStart);
 document.getElementById('edit-park').addEventListener('click', () => {
-  if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=studio1&id=' + globalThis.SKATE_CUSTOM.id);
+  if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=build2&id=' + globalThis.SKATE_CUSTOM.id);
   else if(!online&&globalThis.SKATE_TRAVEL_PARKS?.some(p=>p.name===globalThis.SKATE_MAP_NAME&&p.remix))
-    location.assign('./maker.html?v=studio1&template=' + encodeURIComponent(globalThis.SKATE_MAP_NAME));
+    location.assign('./maker.html?v=build2&template=' + encodeURIComponent(globalThis.SKATE_MAP_NAME));
 });
 document.getElementById('change-park').addEventListener('click', () => {
   const url = new URL(location.href);

@@ -1,8 +1,9 @@
+import { extras, extraMesh } from './park-extra.js?v=build2';
 import { Park } from './park-kit.js?v=maker1';
-import { addFeature, addBackdrop } from './park-features.js?v=studio1';
+import { addFeature, addBackdrop } from './park-features.js?v=build2';
 
 export const bounds = {x:60,z:100};
-export const lots={classic:bounds, plaza:{x:110,z:120}, xl:{x:155,z:175}};
+export const lots={classic:bounds, plaza:{x:110,z:120}, xl:{x:155,z:175},mega:{x:210,z:600}};
 export const lotOf=park=>lots[park.lot]||bounds;
 export const limit = 240;
 export const themes = {
@@ -44,6 +45,7 @@ export const parts = {
   loop:['Oval track',[64,76,4],[32,36,.5],[250,280,12]],
   tree:['Pine tree',[6,6,11],[2,2,3],[17,17,30]],
   bench:['Bench',[1.2,4,.6],[.5,1.5,.35],[4,15,2]],
+  ...extras,
 };
 export const partKeys=Object.keys(parts);
 export const palette=Object.keys(paints);
@@ -77,6 +79,7 @@ export function fit(item,lot=bounds) {
     item.w=lo[0]+(item.w-lo[0])*t;
     item.l=lo[1]+(item.l-lo[1])*t;
   }
+  if(item.kind==='cascade')item.h=Math.min(item.h,item.l*.235);
   const [a,b]=extent(item);
   item.x=clamp(item.x,a+1-lot.x,lot.x-1-a);
   item.z=clamp(item.z,b+1-lot.z,lot.z-1-b);
@@ -144,7 +147,10 @@ export function pieceMesh(o,theme) {
     p.box('steel',-x,x,d-.046,d+.046,y-.02,y+.02,false);
   };
   switch (o.kind) {
-    default: addFeature(p,o,accent);break;
+    default:
+      if(Object.hasOwn(extras,o.kind))extraMesh(p,o,accent);
+      else addFeature(p,o,accent);
+      break;
     case 'drop': {
       path([[-z,h],...curve(22,t=>[-z+L*(.23+.77*t),h*(1+Math.cos(t*Math.PI))/2])]);
       break;
@@ -266,7 +272,8 @@ export function buildProject(value) {
   const p=materials(theme);
   p.spawn=[spawn.x,start.y+.48,spawn.z,rad(spawn.yaw)];
   const {x:X,z:Z}=lotOf(project);
-  p.strip('pad',-X,X,-Z,Z,0);
+  const slabs=project.lot==='mega'?12:1;
+  for(let i=0;i<slabs;i++)p.strip('pad',-X,X,-Z+2*Z*i/slabs,-Z+2*Z*(i+1)/slabs,0);
   const color=theme==='night'||theme==='metro'?'neonaqua':'aqua';
   for (const side of [-1,1]) {
     const x=side*X,z=side*Z;
@@ -325,7 +332,7 @@ export function removeProject(id) {
 
 export function skateUrl(id) {
   const url=new URL('./',location.href);
-  url.searchParams.set('v','studio1');
+  url.searchParams.set('v','build2');
   url.searchParams.set('local','maker_'+id);
   const override=new URLSearchParams(location.search).get('playMods');
   if(override!==null)url.searchParams.set('playMods',override);
