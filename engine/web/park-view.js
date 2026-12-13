@@ -1,5 +1,5 @@
 import { normal } from './park-kit.js?v=maker1';
-import { pieceMesh, themes, rad, transform, spawnCheck, clamp } from './park-model.js?v=maker1';
+import { pieceMesh, themes, rad, transform, spawnCheck, clamp, lotOf } from './park-model.js?v=studio1';
 
 // Orthographic editor, rendered entirely in the browser. A depth and pick
 // buffer keep the visible triangle and the draggable object in agreement.
@@ -27,29 +27,31 @@ function line(ctx,points,color,width=1,fill=false) {
   else {ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();}
 }
 
-function slab(ctx,cam,theme) {
-  const {project:p,scale:k}=cam, night=theme==='night';
-  const box=[[-60,0,-100],[60,0,-100],[60,0,100],[-60,0,100]];
+function slab(ctx,cam,theme,{x:X,z:Z}) {
+  const {project:p,scale:k}=cam, night=theme==='night'||theme==='metro';
+  const box=[[-X,0,-Z],[X,0,-Z],[X,0,Z],[-X,0,Z]];
   const top=box.map(p);
   for(let i=0;i<4;i++) {
     const a=top[i],b=top[(i+1)%4];
     line(ctx,[a,b,[b[0],b[1]+k*1.8],[a[0],a[1]+k*1.8]],'#20354b',0,true);
   }
-  const color={coast:'#697f94',night:'#343755',autumn:'#987671',alpine:'#7296ad'}[theme];
+  const color={coast:'#697f94',night:'#343755',autumn:'#987671',alpine:'#7296ad',
+    ridge:'#779590',metro:'#303752',race:'#605f76',pier:'#ba9b7c'}[theme];
   line(ctx,top,color,0,true);
   const inc=k>=5?2:5;
-  for(let x=-100;x<=100;x+=inc) {
+  for(let x=-Z;x<=Z;x+=inc) {
     const major=x%10===0;
     const c=major?'#b5ddf438':'#d6eaff19';
     const width=major?1.15:.85;
-    if(Math.abs(x)<=60)line(ctx,[p([x,0,-100]),p([x,0,100])],c,width);
-    line(ctx,[p([-60,0,x]),p([60,0,x])],c,width);
+    if(Math.abs(x)<=X)line(ctx,[p([x,0,-Z]),p([x,0,Z])],c,width);
+    line(ctx,[p([-X,0,x]),p([X,0,x])],c,width);
   }
   line(ctx,[...top,top[0]],'#'+themes[theme][5],2);
-  if(!night)line(ctx,[p([-60,0,0]),p([60,0,0])],'#e7f5ff32',1);
+  if(!night)line(ctx,[p([-X,0,0]),p([X,0,0])],'#e7f5ff32',1);
 }
 
 function raster(scene,w,h,cam,ctx,selected=-2,ghost=-3,icons=false) {
+  const ids=new Set(Array.isArray(selected)?selected:selected>=0?[selected]:[]);
   const image=ctx.getImageData(0,0,w,h);
   const zbuf=new Float32Array(w*h).fill(-Infinity);
   const pick=new Int16Array(w*h).fill(-1);
@@ -74,20 +76,21 @@ function raster(scene,w,h,cam,ctx,selected=-2,ghost=-3,icons=false) {
   }
   for(const [id,p] of scene.entries()) {
     const colors=new Map();
+    const active=ids.has(id);
     for(const f of p.faces) {
       const n=normal(...f.points);
       if(!n||dot(n,cam.eye)<=0)continue;
       if(!colors.has(f.m))colors.set(f.m,toRGB(p.colors[f.m]));
       const shade=f.m.startsWith('neon')?1.2:.61+.53*Math.max(0,dot(n,light))+.035*n[1];
-      const rgb=colors.get(f.m).map((c,k)=>id===ghost?c*.45+[50,140,118][k]:c*shade+(id===selected?9:0));
+      const rgb=colors.get(f.m).map((c,k)=>id===ghost?c*.45+[50,140,118][k]:c*shade+(active?16:0));
       fill(...f.points.map(cam.project),rgb,id);
     }
   }
   // A silhouette stays legible over ramps of the same colour.
-  if (!icons && (selected>=0||ghost>=0)) {
+  if (!icons && (ids.size||ghost>=0)) {
     for(let i=w;i<pick.length-w;i++) {
       const id=pick[i];
-      if(id!==selected&&id!==ghost)continue;
+      if(id<0||(!ids.has(id)&&id!==ghost))continue;
       if(id===pick[i-1]&&id===pick[i+1]&&id===pick[i-w]&&id===pick[i+w])continue;
       const k=i*4;pixels[k]=id===ghost?99:231;pixels[k+1]=255;pixels[k+2]=253;
     }
@@ -154,35 +157,43 @@ export function createView(canvas) {
     if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
     cam=camera(w,h,{...view,zoom:view.zoom*density});
   }
-  function fit(project,whole=false) {
+  function fit(project,whole=false,indices=[]) {
     const {clientWidth:w,clientHeight:h}=canvas;
+    const {x:X,z:Z}=lotOf(project);
     const all=whole||!project.pieces.length;
-    const pts=all?[[-60,0,-100],[-60,0,100],[60,0,-100],[60,0,100]]:
-      project.pieces.flatMap(o=>footprint(o).flatMap(([x,y,z])=>[[x,y,z],[x,y+o.h,z]]));
-    pts.push([project.spawn.x,0,project.spawn.z]);
+    const objects=indices.length?indices.map(i=>project.pieces[i]):project.pieces;
+    const pts=all?[[-X,0,-Z],[-X,0,Z],[X,0,-Z],[X,0,Z]]:
+      objects.flatMap(o=>footprint(o).flatMap(([x,y,z])=>[[x,y,z],[x,y+o.h,z]]));
+    if(!indices.length)pts.push([project.spawn.x,0,project.spawn.z]);
     const unit=camera(0,0,{...view,zoom:1,x:0,z:0});
     const pix=pts.map(unit.project);
     const [left,top]=[0,1].map(i=>Math.min(...pix.map(p=>p[i])));
     const [right,bottom]=[0,1].map(i=>Math.max(...pix.map(p=>p[i])));
     [view.x,view.z]=unit.floor((left+right)/2,(top+bottom)/2);
-    view.zoom=clamp(Math.min(w*.83/Math.max(25,right-left),h*.78/Math.max(25,bottom-top)),1,26);
+    view.zoom=clamp(Math.min(w*.83/Math.max(16,right-left),h*.78/Math.max(16,bottom-top)),.25,40);
     resize();
   }
-  function draw(project,selected=-2,ghost=null) {
+  function draw(project,selected=-2,ghost=null,indices=[],joint=null) {
     resize();
     const w=canvas.width,h=canvas.height;
     const sky=ctx.createLinearGradient(0,0,0,h);
     sky.addColorStop(0,'#1b3247');sky.addColorStop(1,'#0c1927');
     ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-    slab(ctx,cam,project.theme);
+    slab(ctx,cam,project.theme,lotOf(project));
     const scene=project.pieces.map(o=>getMesh(o,project.theme));
     const start=spawnCheck(project,scene);
     for(const o of project.pieces)shadow(ctx,cam.project,o);
     const placing=ghost&&ghost.kind!=='spawn';
     if(placing)scene.push(getMesh(ghost,project.theme));
-    pick=raster(scene,w,h,cam,ctx,selected>=0?selected:-2,placing?scene.length-1:-3);
+    pick=raster(scene,w,h,cam,ctx,indices.length?indices:selected,placing?scene.length-1:-3);
+    if(joint) {
+      const [x,y]=cam.project([joint.x,0,joint.z]);
+      ctx.beginPath();ctx.arc(x,y,7*density,0,Math.PI*2);
+      ctx.strokeStyle='#132537';ctx.lineWidth=5*density;ctx.stroke();
+      ctx.strokeStyle='#99ffdf';ctx.lineWidth=3*density;ctx.stroke();
+    }
     const target=placing?ghost:project.pieces[selected];
-    if(target) {
+    if(target&&indices.length<=1) {
       const base=footprint(target).map(cam.project);
       ctx.setLineDash([5*density,4*density]);
       line(ctx,[...base,base[0]],placing?'#83f9d7':'#e2fffbd8',1.5*density);
@@ -214,6 +225,7 @@ export function createView(canvas) {
     return start;
   }
   function hit(x,y) {
+    if(!pick)return -2;
     x*=density;y*=density;
     if(Math.hypot(x-startPos[0],y-startPos[1])<14*density ||
       Math.abs(x-startPos[0])<26*density && Math.abs(y-startPos[1]+26*density)<10*density)return -1;
@@ -227,8 +239,18 @@ export function createView(canvas) {
     return camera(canvas.clientWidth,canvas.clientHeight,view).floor(x,y);
   }
   function zoom(f,x=canvas.clientWidth/2,y=canvas.clientHeight/2) {
-    const [a,b]=floor(x,y); view.zoom=clamp(view.zoom*f,1,56);
+    const [a,b]=floor(x,y); view.zoom=clamp(view.zoom*f,.25,56);
     const [c,d]=floor(x,y);view.x+=a-c;view.z+=b-d;
   }
-  return {view,draw,fit,hit,floor,zoom};
+  function inBox(a,b) {
+    const ids=new Set(),w=canvas.width;
+    const x0=Math.max(0,Math.floor(Math.min(a.x,b.x)*density)),x1=Math.min(w,Math.ceil(Math.max(a.x,b.x)*density));
+    const y0=Math.max(0,Math.floor(Math.min(a.y,b.y)*density)),y1=Math.min(canvas.height,Math.ceil(Math.max(a.y,b.y)*density));
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++) {
+      const i=pick[y*w+x];
+      if(i>=0)ids.add(i);
+    }
+    return [...ids];
+  }
+  return {view,draw,fit,hit,inBox,floor,zoom};
 }

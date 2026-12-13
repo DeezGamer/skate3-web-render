@@ -10,6 +10,9 @@ import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
 import { dragonPeaks, sunsetKeys, rocketWorks, prismFalls } from './districts.mjs';
 import { crownMegaPark, civicSquare, freightHarbor, mirageResort } from './roam.mjs';
+import { presets, makePreset } from '../../docs/park-presets.js';
+import { buildProject, lotOf } from '../../docs/park-model.js';
+import { deflateSync } from 'node:zlib';
 import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
@@ -27,6 +30,10 @@ const exportMap = (name, bytes, tagline, scene, fresh = false) => {
     item.preview = 'images/'+name+'.'+hash(shot).slice(0,10)+'.png';
     writeFileSync(join(out,item.preview),shot);
     if (fresh) item.newPark = true;
+    if (scene.remix) {
+      item.remix=true;
+      writeFileSync(join(out,'images',name+'-template.png'),shot);
+    }
     if (scene.lines) item.lines=scene.lines;
     if (scene.spots) {
       const plan=preview(name,scene,true);
@@ -74,13 +81,20 @@ for(const [make,label,fresh] of [
   [sunsetKeys,'840 m · 120 m drop · Island piers'],
   [rocketWorks,'960 m · 138 m drop · Spaceport at dusk'],
   [prismFalls,'880 m · 124 m drop · Forest waterfalls'],
-  [crownMegaPark,'52 m drop · Twin towers · Clover bowl · Street plaza',true],
-  [civicSquare,'Courthouse stairs · Fountain grinds · Skywalk',true],
-  [freightHarbor,'Container roofs · Crane bridge · Dry dock',true],
-  [mirageResort,'Palm loop · Two empty pools · Wave boardwalk',true],
+  [crownMegaPark,'52 m drop · Twin towers · Clover bowl · Street plaza'],
+  [civicSquare,'Courthouse stairs · Fountain grinds · Skywalk'],
+  [freightHarbor,'Container roofs · Crane bridge · Dry dock'],
+  [mirageResort,'Palm loop · Two empty pools · Wave boardwalk'],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);
+}
+
+for(const [name,{tagline}] of Object.entries(presets)) {
+  const {project,spots}=makePreset(name);
+  const park=buildProject(project),{x,z}=lotOf(project);
+  Object.assign(park,{name,spots,bounds:[-x,x,-z,z],remix:true});
+  exportMap(name,park.encode(bytes=>deflateSync(bytes,{level:9})),tagline,park,true);
 }
 
 // Fetch only the original author's pinned Blender Feature Park, never an

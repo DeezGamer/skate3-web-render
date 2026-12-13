@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  MetroExchange:[[71,42,-80],[-6,3,6],84],
+  PineRidge:[[-92,83,-94],[20,3,39],87],
+  CarnivalPier:[[42,41,-51],[-18,6,45],86],
+  DustCircuit:[[102,104,-128],[-10,0,13],83],
   CrownMegaPark:[[83,91,-103],[-5,7,4],82],
   CivicSquare:[[-43,32,-50],[4,1,20],80],
   FreightHarbor:[[51,37,-69],[-12,1,4],79],

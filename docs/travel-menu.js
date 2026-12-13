@@ -114,7 +114,7 @@ export function pickDestination(maps,current,paused=false) {
         :'Choose Top for the full run or Midpoint for the lower jumps. Press P while skating to switch lines.';
   }
   function switchMode(mode) {
-    const group=catalog.filter(map=>map[mode]?.length);
+    const group=catalog.filter(map=>map[mode]?.length).sort((a,b)=>Number(!!b.newPark)-Number(!!a.newPark));
     for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
     document.getElementById('travel-title').textContent=mode==='spots'?'Choose a spot':'Choose a jump line';
     parks.replaceChildren(...group.map(map=>{

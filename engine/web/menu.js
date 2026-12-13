@@ -1,7 +1,7 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
-import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=maker1';
-import { createView } from './park-view.js?v=maker1';
-import { pickDestination, travelMenu } from './travel-menu.js?v=roam1';
+import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=studio1';
+import { createView } from './park-view.js?v=studio1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=studio1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -54,8 +54,10 @@ function render() {
       <p class="park-size">${map.custom ? map.count+' pieces' : size+' <span>download</span>'}</p>
     </div>`;
   const maker = document.getElementById('map-maker');
-  maker.href = './maker.html?v=maker1' + (map.custom ? '&id=' + map.custom : '');
-  maker.lastChild.textContent = map.custom ? 'Edit park' : 'Map maker';
+  maker.href = './maker.html?v=studio1' + (map.custom ? '&id=' + map.custom :
+    map.remix ? '&template=' + encodeURIComponent(map.name) : '');
+  maker.lastChild.textContent = map.custom ? 'Edit park' : map.remix ? 'Remix park' : 'Map maker';
+  maker.title = map.remix ? 'Open an editable copy in the map maker' : '';
   start.disabled = false;
   lines.hidden = !map.lines?.length && !map.spots?.length;
   lines.textContent = map.spots ? 'Park map' : 'Pick a line';
@@ -144,7 +146,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=roam1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=studio1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];

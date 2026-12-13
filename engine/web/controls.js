@@ -2,7 +2,7 @@ import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickDestination, travelMenu } from './travel-menu.js?v=roam1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=studio1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -175,7 +175,9 @@ function openMenu() {
     : ready ? 'Paused' : 'Gameplay mods';
   document.getElementById('pause-actions').hidden = !ready;
   teleport.hidden = !ready || !globalThis.SKATE_TRAVEL_PARKS?.length;
-  document.getElementById('edit-park').hidden = !globalThis.SKATE_CUSTOM;
+  const remix=globalThis.SKATE_TRAVEL_PARKS?.some(p=>p.name===map&&p.remix);
+  document.getElementById('edit-park').hidden = !ready || online || !(globalThis.SKATE_CUSTOM || remix);
+  document.getElementById('edit-park').textContent = remix ? 'Remix this park' : 'Edit this park';
   document.getElementById('mod-settings').hidden = online;
   resume.textContent = online ? 'Back to game' : 'Resume';
   setDraft(activeMods());
@@ -207,7 +209,9 @@ document.getElementById('dismiss-menu').addEventListener('click', closeMenu);
 restart.addEventListener('click', restartPark);
 document.getElementById('restart-park').addEventListener('click', restartPark);
 document.getElementById('edit-park').addEventListener('click', () => {
-  if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=maker1&id=' + globalThis.SKATE_CUSTOM.id);
+  if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=studio1&id=' + globalThis.SKATE_CUSTOM.id);
+  else if(!online&&globalThis.SKATE_TRAVEL_PARKS?.some(p=>p.name===globalThis.SKATE_MAP_NAME&&p.remix))
+    location.assign('./maker.html?v=studio1&template=' + encodeURIComponent(globalThis.SKATE_MAP_NAME));
 });
 document.getElementById('change-park').addEventListener('click', () => {
   const url = new URL(location.href);

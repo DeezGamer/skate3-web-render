@@ -132,3 +132,83 @@ dialog p {margin:12px 0}
   #tip {padding:6px 8px}
 }
 @media(max-width:390px){.top {gap:5px}.top button,.top a.back{padding:7px 5px;font-size:10px}.top a.back span{display:none}}
+
+/* Build palette and inspector */
+main {grid-template-columns:236px minmax(0,1fr) 247px}
+h1 {white-space:nowrap}
+#templates {color:var(--mint);border-color:#3b6865}
+#search,.tabs,#categories,#position,.toggles {display:flex;gap:5px}
+.tabs {margin:16px 0 9px;border-bottom:1px solid var(--edge)}
+.tabs button {flex:1;border:0;border-radius:0;background:none;color:var(--muted);border-bottom:2px solid transparent;padding:7px}
+.tabs button[aria-pressed=true] {background:none;border-bottom-color:var(--mint);color:var(--mint)}
+#search,#position input {padding:8px 9px;width:100%;min-width:0;border:1px solid var(--edge);background:#091a29;border-radius:6px;font-size:12px}
+#search::placeholder {color:#97b4ca}
+#categories {margin:9px 0 12px;flex-wrap:wrap;gap:4px}
+#categories button {flex:1;padding:5px 4px;font-size:11px}
+#scene-list {margin-top:9px;display:grid;gap:4px}
+#scene-list button {display:flex;align-items:center;gap:8px;text-align:left;font-size:12px;padding:8px}
+#scene-list b {width:7px;height:17px;border-radius:2px;background:var(--tone)}
+#scene-list small {margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+#empty {margin-top:14px}
+#position {margin-top:7px;gap:12px}
+#position label {display:flex;align-items:center;gap:6px;color:var(--ice);font-size:11px;font-weight:750;min-width:0}
+#position input {padding:5px;font-weight:500;color:var(--fg)}
+#group-tip {margin-top:10px}
+#lot {width:100%;margin-top:8px;font-size:12px}
+#lot-label {position:absolute;left:15px;bottom:63px;color:#c8e6f8;background:#0c1e2ee3;border:1px solid #9bb9de38;padding:5px 9px;font-size:11px;font-weight:720;border-radius:6px;pointer-events:none}
+.toggles {border-top:1px solid var(--edge);margin-top:13px;padding-top:13px;flex-direction:column;gap:8px}
+.toggles label {display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.toggles input {width:15px;height:15px;margin:0;accent-color:var(--mint);cursor:pointer}
+#marquee-box {position:absolute;background:#41fad826;border:1px solid #b5ffe9;box-shadow:0 0 0 1px #07364599;pointer-events:none}
+#stack {color:var(--ice);padding-block:7px}
+#starters {width:min(650px,calc(100vw - 24px))}
+#starters .cap {margin:0}
+#starter-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+#starter-grid button {padding:0;text-align:left;overflow:hidden;white-space:normal;background:#0c2235}
+#starter-grid img {display:block;width:100%;aspect-ratio:2;object-fit:cover}
+#starter-grid strong {display:block;margin:10px 12px 2px;font-size:16px}
+#starter-grid small {display:block;margin:0 12px 12px;color:#b8d5e9;font-weight:500}
+#starter-grid button:hover {border-color:var(--mint)}
+#starter-grid button:hover strong {color:var(--mint)}
+#world.box {cursor:crosshair}
+@media(max-height:820px) {
+  .metrics label {margin-block:8px;gap:2px 8px}
+  .settings .cap {margin-bottom:9px}
+  .settings button,.settings select {padding-block:7px}
+  .environment {margin-top:12px}
+  .environment h3 {margin:10px 0 8px}
+}
+@media(max-width:1050px){
+  main {grid-template-columns:200px minmax(0,1fr) 211px}
+  #categories button {font-size:10px}
+  #lot {font-size:11px;padding-inline:6px}
+  .viewbar {flex-wrap:wrap}
+  #saved {display:none}
+}
+@media(max-width:795px){
+  main {grid-template-columns:148px minmax(0,1fr) 178px}
+  #categories button {flex:1 1 40%}
+  #scene-list button {font-size:11px;padding:6px 4px;gap:4px}
+  #lot {font-size:10px;padding-inline:3px}
+  .tabs button {font-size:11px}
+  .actions button {padding-inline:7px}
+}
+@media(max-width:660px) {
+  main {grid-template-columns:1fr 1fr}
+  .top {grid-template-columns:auto 1fr}
+  .actions {grid-column:1/-1}
+  .actions button {flex:1}
+  #lot-label {display:none}
+  #categories button {flex:1 1 35%}
+  .viewbar {gap:4px}
+  #position {gap:5px}
+  #starter-grid {gap:6px}
+  #starter-grid strong {font-size:13px;margin:7px 6px 2px}
+  #starter-grid small {margin:0 6px 7px;font-size:10px}
+  .settings .editrow button {font-size:10px}
+}
+@media(max-width:390px) {
+  #marquee svg {display:none}
+  .viewbar .group {gap:0}
+  .viewbar .group button {font-size:11px;padding:5px}
+}

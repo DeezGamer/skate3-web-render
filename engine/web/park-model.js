@@ -1,12 +1,19 @@
 import { Park } from './park-kit.js?v=maker1';
+import { addFeature, addBackdrop } from './park-features.js?v=studio1';
 
 export const bounds = {x:60,z:100};
-export const limit = 160;
+export const lots={classic:bounds, plaza:{x:110,z:120}, xl:{x:155,z:175}};
+export const lotOf=park=>lots[park.lot]||bounds;
+export const limit = 240;
 export const themes = {
   coast:['Seaside',14.8,'a8dcf2','97a4b1','f9bd65','3e677d','56dbc9'],
   night:['Night plaza',20.5,'302a60','4e5678','7f9dbe','292c50','67f4eb'],
   autumn:['Sunset',17.9,'ffc494','ba9e95','e59a57','784c49','ffb266'],
   alpine:['Glacier',10.2,'c8edff','91afc2','e7f6ff','316089','87daff'],
+  metro:['Midnight metro',20.2,'232443','394164','7986b2','222646','5bffe2'],
+  ridge:['Pine valley',13.3,'8ac4e4','9bb3ae','dfae70','365147','a6eb80'],
+  race:['Desert speedway',16.6,'ffbf89','676579','f6b872','783746','ffe283'],
+  pier:['Ocean pier',11.5,'82c9ed','d6bb98','e9986a','286889','5deacf'],
 };
 export const paints = {aqua:'27ddc9', gold:'ffbc38', fire:'ff6547', berry:'f1549c', sky:'439fff', lime:'a3dd59'};
 export const rad = degrees => Math.PI*degrees/180;
@@ -27,6 +34,16 @@ export const parts = {
   deck:['Platform',[12,12,2],[1,1,.2],[60,90,35]],
   mega:['Mega jump',[17,69,21],[8,35,5],[42,118,40]],
   tunnel:['Full pipe',[12,27,12],[6,6,6],[34,72,34]],
+  bowl:['Bowl',[32,36,4.5],[14,14,1],[80,86,12]],
+  bridge:['Bridge',[9,42,4.6],[4,18,2.7],[26,110,18]],
+  rollers:['Pump rollers',[10,42,1.8],[3,18,.4],[46,95,9]],
+  volcano:['Volcano',[14,14,3.5],[5,5,.4],[48,48,15]],
+  rainbow:['Rainbow rail',[.2,16,2],[.1,4,.7],[.8,48,6]],
+  snake:['S rail',[5,22,.7],[1,6,.2],[20,66,4]],
+  curve:['Curved ledge',[7,18,.75],[2,5,.25],[31,52,5]],
+  loop:['Oval track',[64,76,4],[32,36,.5],[250,280,12]],
+  tree:['Pine tree',[6,6,11],[2,2,3],[17,17,30]],
+  bench:['Bench',[1.2,4,.6],[.5,1.5,.35],[4,15,2]],
 };
 export const partKeys=Object.keys(parts);
 export const palette=Object.keys(paints);
@@ -39,29 +56,35 @@ export function extent(item) {
   const a=rad(item.yaw), c=Math.abs(Math.cos(a)), s=Math.abs(Math.sin(a));
   return [(item.w*c+item.l*s)/2,(item.w*s+item.l*c)/2];
 }
-export function fit(item) {
+export function fit(item,lot=bounds) {
   item.yaw=(item.yaw%360+360)%360;
   if (item.kind==='spawn') {
-    item.x=clamp(item.x,-57,57); item.z=clamp(item.z,-97,97);
+    item.x=clamp(item.x,3-lot.x,lot.x-3); item.z=clamp(item.z,3-lot.z,lot.z-3);
     return item;
   }
   const [, ,lo,hi]=parts[item.kind];
   for (const [i,k] of ['w','l','h'].entries()) item[k]=clamp(item[k],lo[i],hi[i]);
   if (item.kind==='tunnel') item.h=item.w;
+  if (item.kind==='tree') item.l=item.w;
   item.lift=clamp(item.lift,0,36);
   const [dx,dz]=extent(item);
-  if (dx>bounds.x-1) {
-    const s=(bounds.x-1)/dx;
-    item.l*=s; item.w*=s;
+  if (dx>lot.x-1||dz>lot.z-1) {
+    // Scale toward the minimum valid dimensions. Proportional shrinking
+    // alone can push a very long track below its minimum width on reload.
+    const [minX,minZ]=extent({yaw:item.yaw,w:lo[0],l:lo[1]});
+    const t=Math.min(dx>lot.x-1?(lot.x-1-minX)/(dx-minX):1,
+      dz>lot.z-1?(lot.z-1-minZ)/(dz-minZ):1);
+    item.w=lo[0]+(item.w-lo[0])*t;
+    item.l=lo[1]+(item.l-lo[1])*t;
   }
   const [a,b]=extent(item);
-  item.x=clamp(item.x,a-59,59-a);
-  item.z=clamp(item.z,b-99,99-b);
+  item.x=clamp(item.x,a+1-lot.x,lot.x-1-a);
+  item.z=clamp(item.z,b+1-lot.z,lot.z-1-b);
   return item;
 }
 
 export function newPark(starter=true) {
-  return {version:1,title:starter?'Breakwater':'Untitled park',theme:'coast',
+  return {version:1,title:starter?'Breakwater':'Untitled park',theme:'coast',lot:'classic',
     spawn:{kind:'spawn',x:0,z:starter?-39:-20,yaw:0},
     pieces:starter?[
       piece('drop',0,-28,0,'aqua',[14,32,12]),piece('kicker',0,-1,0,'gold',[10,8,2.2]),
@@ -76,7 +99,10 @@ export function newPark(starter=true) {
 export function validatePark(value) {
   const fail=()=>{throw Error('This file is not a valid map maker project.')};
   if (value?.version!==1 || !Array.isArray(value.pieces) || value.pieces.length>limit ||
-      !Object.hasOwn(themes,value.theme) || typeof value.title!=='string' || !value.spawn) fail();
+      typeof value.theme!=='string' || !Object.hasOwn(themes,value.theme) ||
+      typeof value.title!=='string' || !value.spawn) fail();
+  const lot=value.lot??'classic';
+  if(typeof lot!=='string'||!Object.hasOwn(lots,lot))fail();
   const read=(obj,spawn=false)=>{
     if (!obj || (!spawn && !partKeys.includes(obj.kind))) fail();
     const item=spawn?{kind:'spawn'}:{kind:obj.kind,color:obj.color};
@@ -85,9 +111,9 @@ export function validatePark(value) {
       if (!Number.isFinite(obj[k]) || Math.abs(obj[k])>10000) fail();
       item[k]=obj[k];
     }
-    return fit(item);
+    return fit(item,lots[lot]);
   };
-  return {version:1,title:value.title.trim().slice(0,36)||'Untitled park',theme:value.theme,
+  return {version:1,title:value.title.trim().slice(0,36)||'Untitled park',theme:value.theme,lot,
     spawn:read(value.spawn,true),pieces:value.pieces.map(obj=>read(obj))};
 }
 
@@ -95,9 +121,9 @@ export function transform(o,[x,y,z]) {
   const c=Math.cos(rad(o.yaw)),s=Math.sin(rad(o.yaw));
   return [o.x+c*x+s*z,y+(o.lift||0),o.z-s*x+c*z];
 }
-export function launchPoint(o) {
+export function launchPoint(o,lot=bounds) {
   const [x,,z]=transform(o,[0,0,-o.l*.386]);
-  return fit({kind:'spawn',x,z,yaw:o.yaw});
+  return fit({kind:'spawn',x,z,yaw:o.yaw},lot);
 }
 
 function materials(theme) {
@@ -110,7 +136,7 @@ function materials(theme) {
 
 export function pieceMesh(o,theme) {
   const p=materials(theme),x=o.w/2,z=o.l/2,h=o.h,L=o.l;
-  const accent=(theme==='night'?'neon':'')+o.color;
+  const accent=(theme==='night'||theme==='metro'?'neon':'')+o.color;
   const path=(list,top='wood',edge=accent)=>p.profile(-x,x,list,top,accent,0,edge);
   const curve=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
   const lip=(d,y)=>{
@@ -118,6 +144,7 @@ export function pieceMesh(o,theme) {
     p.box('steel',-x,x,d-.046,d+.046,y-.02,y+.02,false);
   };
   switch (o.kind) {
+    default: addFeature(p,o,accent);break;
     case 'drop': {
       path([[-z,h],...curve(22,t=>[-z+L*(.23+.77*t),h*(1+Math.cos(t*Math.PI))/2])]);
       break;
@@ -238,20 +265,17 @@ export function buildProject(value) {
   if(!start.ok)throw Error('Move the start flag to a flat spot with at least 1 m of space on every side.');
   const p=materials(theme);
   p.spawn=[spawn.x,start.y+.48,spawn.z,rad(spawn.yaw)];
-  p.strip('pad',-60,60,-100,100,0);
-  const color=theme==='night'?'neonaqua':'aqua';
+  const {x:X,z:Z}=lotOf(project);
+  p.strip('pad',-X,X,-Z,Z,0);
+  const color=theme==='night'||theme==='metro'?'neonaqua':'aqua';
   for (const side of [-1,1]) {
-    const x=side*60,z=side*100;
-    p.box('side',x-.2,x+.2,-100,100,-.2,1.3);
-    p.box(color,x-.22,x+.22,-100,100,1.3,1.45);
-    p.box('side',-60,60,z-.2,z+.2,-.2,1.3);
-    p.box(color,-60,60,z-.22,z+.22,1.3,1.45);
-    for(let i=0;i<15;i++) {
-      if(theme==='night'||theme==='autumn')p.town(side*77-6,-110+i*15,12,13,10+i*17%32,i%2?'slate':'stone');
-      else p.tree(side*(64+i%3*3),-94+i*13.3,0,1.6+(i%4)*.5);
-    }
+    const x=side*X,z=side*Z;
+    p.box('side',x-.2,x+.2,-Z,Z,-.2,1.3);
+    p.box(color,x-.22,x+.22,-Z,Z,1.3,1.45);
+    p.box('side',-X,X,z-.2,z+.2,-.2,1.3);
+    p.box(color,-X,X,z-.22,z+.22,1.3,1.45);
   }
-  p.strip(theme==='coast'?'teal':theme==='alpine'?'snow':'slate',-220,220,-245,245,-.6,-.6,false);
+  addBackdrop(p,theme,X,Z);
   for(const mesh of meshes) {
     p.faces.push(...mesh.faces);
     p.rails.push(...mesh.rails);
@@ -301,7 +325,7 @@ export function removeProject(id) {
 
 export function skateUrl(id) {
   const url=new URL('./',location.href);
-  url.searchParams.set('v','maker1');
+  url.searchParams.set('v','studio1');
   url.searchParams.set('local','maker_'+id);
   const override=new URLSearchParams(location.search).get('playMods');
   if(override!==null)url.searchParams.set('playMods',override);

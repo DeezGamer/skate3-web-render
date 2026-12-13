@@ -7,7 +7,7 @@ import { mapTitle } from './map-art.js';
 import { destinations, setLineStart, addTravelStops } from './travel.js?v=roam1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { tuneSession } from './mods.js?v=tune1';
-import { localId, readProject, buildProject } from './park-model.js?v=maker1';
+import { localId, readProject, buildProject } from './park-model.js?v=studio1';
 
 const statusEl = document.getElementById('status');
 const barEl = document.getElementById('progress');
@@ -20,7 +20,7 @@ function status(text) {
 }
 function returnToMenu() {
   const customId = localId(new URLSearchParams(location.search).get('local'));
-  if (customId) { location.replace('./maker.html?v=maker1&id=' + customId); return; }
+  if (customId) { location.replace('./maker.html?v=studio1&id=' + customId); return; }
   const url = new URL(location.href);
   for (const name of ['map', 'smap', 'mapurl', 'local', 'line', 'spot']) url.searchParams.delete(name);
   location.replace(`${url.pathname}${url.search}${url.hash}`);
@@ -423,7 +423,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=roam1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=studio1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.

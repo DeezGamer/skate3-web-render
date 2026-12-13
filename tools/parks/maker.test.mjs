@@ -79,7 +79,7 @@ test('import rejects unsupported or unsafe geometry and bounds oversized pieces'
   const value=structuredClone(original);
   value.pieces[0].x=920;
   assert.ok(validatePark(value).pieces[0].x<60);
-  value.pieces=Array(161).fill(piece('kicker'));
+  value.pieces=Array(241).fill(piece('kicker'));
   assert.throws(()=>validatePark(value),/valid map/);
 });
 
