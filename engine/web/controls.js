@@ -2,7 +2,7 @@ import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickLine, travelMenu } from './travel-menu.js?v=lines1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=roam1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -57,7 +57,7 @@ const save = document.getElementById('save-mods');
 const resume = document.getElementById('resume-game');
 const restart = document.getElementById('quick-restart');
 const teleport = document.getElementById('teleport');
-teleport.addEventListener('click',()=>pickLine(globalThis.SKATE_JUMP_PARKS,globalThis.SKATE_MAP_NAME,true));
+teleport.addEventListener('click',()=>pickDestination(globalThis.SKATE_TRAVEL_PARKS,globalThis.SKATE_MAP_NAME,true));
 const grid = document.getElementById('mod-grid');
 const presetBar = document.getElementById('presets');
 const rows = new Map();
@@ -174,7 +174,7 @@ function openMenu() {
   document.getElementById('session-title').textContent = online ? 'Online session'
     : ready ? 'Paused' : 'Gameplay mods';
   document.getElementById('pause-actions').hidden = !ready;
-  teleport.hidden = !ready || !globalThis.SKATE_JUMP_PARKS?.length;
+  teleport.hidden = !ready || !globalThis.SKATE_TRAVEL_PARKS?.length;
   document.getElementById('edit-park').hidden = !globalThis.SKATE_CUSTOM;
   document.getElementById('mod-settings').hidden = online;
   resume.textContent = online ? 'Back to game' : 'Resume';
@@ -211,7 +211,7 @@ document.getElementById('edit-park').addEventListener('click', () => {
 });
 document.getElementById('change-park').addEventListener('click', () => {
   const url = new URL(location.href);
-  for (const name of ['map','smap','mapurl','local','teleport','args','line']) url.searchParams.delete(name);
+  for (const name of ['map','smap','mapurl','local','teleport','args','line', 'spot']) url.searchParams.delete(name);
   location.assign(url.href);
 });
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });

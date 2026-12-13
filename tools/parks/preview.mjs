@@ -57,6 +57,10 @@ export function featureScene(bytes) {
 }
 
 const views={
+  CrownMegaPark:[[83,91,-103],[-5,7,4],82],
+  CivicSquare:[[-43,32,-50],[4,1,20],80],
+  FreightHarbor:[[51,37,-69],[-12,1,4],79],
+  MirageResort:[[-46,46,-68],[12,0,9],85],
   DragonPeaks:[[64,135,-297],[-35,66,-208],75],
   SunsetKeys:[[-38,135,-325],[-116,68,-198],74],
   RocketWorks:[[87,136,-356],[23,88,-251],76],
@@ -79,9 +83,9 @@ const views={
   FeaturePark:[[21,13,38],[0,1,5],66],
 };
 
-export function preview(name,scene) {
+export function preview(name,scene,overhead=false) {
   const [eye,target,fov]=views[name];
-  const w=1536,h=864,focal=w*.5/Math.tan(fov*Math.PI/360);
+  const w=overhead?1280:1536,h=overhead?1280:864,focal=w*.5/Math.tan(fov*Math.PI/360);
   const f=unit(sub(target,eye)),right=unit(cross(f,[0,1,0])),up=cross(right,f);
   const depth=new Float32Array(w*h), pixels=Buffer.alloc(w*h*3);
   const colors=Object.fromEntries(Object.entries(scene.colors).map(([k,v])=>[k,typeof v==='string'?linear(v):v]));
@@ -91,6 +95,10 @@ export function preview(name,scene) {
     for(let x=0;x<w;x++)for(let j=0;j<3;j++)pixels[(y*w+x)*3+j]=sky[j];
   }
   const project=p=>{
+    if(overhead) {
+      const [left,right,back,front]=scene.bounds;
+      return [w*(p[0]-left)/(right-left),h*(front-p[2])/(front-back),1+p[1]/100];
+    }
     const v=sub(p,eye),z=dot(v,f);
     return [w/2+focal*dot(v,right)/z,h/2-focal*dot(v,up)/z,1/z];
   };
@@ -106,15 +114,19 @@ export function preview(name,scene) {
       const z=az*a+bz*b+cz*(1-a-b), i=y*w+x;
       if(z<=depth[i])continue;
       depth[i]=z;
-      const haze=Math.min(.58, .000041/(z*z));
+      const haze=overhead ? 0 : Math.min(.58,(scene.spots ? .000009 : .000041)/(z*z));
       for(let j=0;j<3;j++)pixels[3*i+j]=color[j]*(1-haze)+haze*[175,203,222][j];
     }
   }
   for(const {m,points} of scene.faces) {
     const n=normal(...points);
-    if(!n||dot(n,sub(eye,points[0]))<0)continue;
+    if(!n || (overhead?n[1]<=0:dot(n,sub(eye,points[0]))<0))continue;
     const shade=.39+.16*n[1]+.61*Math.max(0,dot(n,light));
     const color=colors[m].map(c=>Math.min(255,Math.round(255*Math.pow(c*shade,.4545))));
+    if(overhead) {
+      draw(...points.map(project),color);
+      continue;
+    }
     const clipped=[];
     for(let i=0;i<3;i++) {
       const a=points[i],b=points[(i+1)%3];
@@ -127,7 +139,8 @@ export function preview(name,scene) {
   const row=1+3*w/2, data=Buffer.alloc(h/2*row);
   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2) {
     const i=y*w+x;
-    const edge=depth[i+2]>depth[i]*1.012 || depth[i+w*2]>depth[i]*1.012;
+    const factor=overhead?1.003:1.012;
+    const edge=depth[i+2]>depth[i]*factor || depth[i+w*2]>depth[i]*factor;
     for(let c=0;c<3;c++){
       const k=i*3+c;
       data[(y/2)*row+x*1.5+1+c]=(pixels[k]+pixels[k+3]+pixels[k+w*3]+pixels[k+w*3+3])*(edge?.185:.25);

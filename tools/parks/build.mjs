@@ -9,6 +9,7 @@ import { canyonRush, neonBasin, skylineGap, snakeRun } from './expansion.mjs';
 import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
 import { dragonPeaks, sunsetKeys, rocketWorks, prismFalls } from './districts.mjs';
+import { crownMegaPark, civicSquare, freightHarbor, mirageResort } from './roam.mjs';
 import { prepareRuntime } from './runtime.mjs';
 import { featureScene, preview } from './preview.mjs';
 
@@ -27,6 +28,13 @@ const exportMap = (name, bytes, tagline, scene, fresh = false) => {
     writeFileSync(join(out,item.preview),shot);
     if (fresh) item.newPark = true;
     if (scene.lines) item.lines=scene.lines;
+    if (scene.spots) {
+      const plan=preview(name,scene,true);
+      item.overview='images/'+name+'.'+hash(plan).slice(0,10)+'.png';
+      item.bounds=scene.bounds;
+      item.spots=scene.spots;
+      writeFileSync(join(out,item.overview),plan);
+    }
   }
   const i=pack.maps.findIndex(m=>m.name===name);
   if(i>=0)pack.maps[i]=item;
@@ -62,10 +70,14 @@ for(const [make,label,fresh] of [
   [emberCrater,'42 m drop · Twin launches · Volcano run'],
   [marketSteps,'Twin stair sets · Handrails · Fountain grinds'],
   [hangarEleven,'Indoor vert · Double coping · Spine transfers'],
-  [dragonPeaks,'760 m · 106 m drop · Mountain temples',true],
-  [sunsetKeys,'840 m · 120 m drop · Island piers',true],
-  [rocketWorks,'960 m · 138 m drop · Spaceport at dusk',true],
-  [prismFalls,'880 m · 124 m drop · Forest waterfalls',true],
+  [dragonPeaks,'760 m · 106 m drop · Mountain temples'],
+  [sunsetKeys,'840 m · 120 m drop · Island piers'],
+  [rocketWorks,'960 m · 138 m drop · Spaceport at dusk'],
+  [prismFalls,'880 m · 124 m drop · Forest waterfalls'],
+  [crownMegaPark,'52 m drop · Twin towers · Clover bowl · Street plaza',true],
+  [civicSquare,'Courthouse stairs · Fountain grinds · Skywalk',true],
+  [freightHarbor,'Container roofs · Crane bridge · Dry dock',true],
+  [mirageResort,'Palm loop · Two empty pools · Wave boardwalk',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);

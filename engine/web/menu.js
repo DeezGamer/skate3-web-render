@@ -1,7 +1,7 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
 import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=maker1';
 import { createView } from './park-view.js?v=maker1';
-import { pickLine, travelMenu } from './travel-menu.js?v=lines1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=roam1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -9,7 +9,7 @@ const dots = document.getElementById('map-dots');
 const position = document.getElementById('map-position');
 const start = document.getElementById('start-game');
 const lines = document.getElementById('pick-line');
-lines.addEventListener('click',()=>pickLine(maps,maps[active].name));
+lines.addEventListener('click',()=>pickDestination(maps,maps[active].name));
 const status = document.getElementById('menu-status');
 const previous = document.getElementById('previous-map');
 const next = document.getElementById('next-map');
@@ -44,7 +44,7 @@ function render() {
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
+      ${map.spots ? '<span class="new-flag">Free skate</span>' : map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
@@ -57,7 +57,8 @@ function render() {
   maker.href = './maker.html?v=maker1' + (map.custom ? '&id=' + map.custom : '');
   maker.lastChild.textContent = map.custom ? 'Edit park' : 'Map maker';
   start.disabled = false;
-  lines.hidden = !map.lines?.length;
+  lines.hidden = !map.lines?.length && !map.spots?.length;
+  lines.textContent = map.spots ? 'Park map' : 'Pick a line';
   if (map.custom) {
     try {
       const park = readProject(map.custom);
@@ -126,7 +127,7 @@ start.addEventListener('click', () => {
     return;
   }
   const url = new URL(location.href);
-  for (const key of ['map', 'smap', 'mapurl', 'local','line']) url.searchParams.delete(key);
+  for (const key of ['map', 'smap', 'mapurl', 'local','line', 'spot']) url.searchParams.delete(key);
   url.searchParams.set('map', map.name);
   location.assign(url.toString());
 });
@@ -143,7 +144,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=lines1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=roam1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];
@@ -155,7 +156,7 @@ async function initializeMenu() {
         tagline:'Saved on this device · Solo play'});
     }
     active = Math.max(0, maps.findIndex((map) => map.name === pack.default));
-    const requested = maps.findIndex(map => map.custom && map.custom === params.get('show'));
+    const requested = maps.findIndex(map => (map.custom || map.name) === params.get('show'));
     if (requested >= 0) active = requested;
     catalog.replaceChildren(new Option(`All ${maps.length} parks`, ''));
     catalog.options[0].disabled = true;

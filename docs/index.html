@@ -85,7 +85,7 @@
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 </style>
-<link rel="stylesheet" href="./controls.css?v=lines1">
+<link rel="stylesheet" href="./controls.css?v=roam1">
 </head>
 <body>
 <div id="game-controls" class="game-controls" role="group" aria-label="Game controls">
@@ -117,7 +117,7 @@
     <button type="button" class="primary" id="resume-game">Resume</button>
     <button type="button" id="restart-park">Restart park</button>
     <button type="button" id="change-park">Change park</button>
-    <button type="button" id="teleport" aria-haspopup="dialog" aria-controls="travel-menu" hidden>Teleport to a jump line</button>
+    <button type="button" id="teleport" aria-haspopup="dialog" aria-controls="travel-menu" hidden>Teleport</button>
     <button type="button" id="edit-park" hidden>Edit this park</button>
   </div>
   <section id="mod-settings" aria-label="Gameplay mods">
@@ -136,15 +136,23 @@
 </dialog>
 <dialog id="travel-menu" aria-labelledby="travel-title">
   <header>
-    <div><div id="travel-kicker">Park select</div><h2 id="travel-title">Choose a jump line</h2></div>
-    <button type="button" id="travel-back" aria-label="Close jump lines">×</button>
+    <div><div id="travel-kicker">Park select</div><h2 id="travel-title">Choose a spot</h2></div>
+    <div id="travel-mode" role="group" aria-label="Park type">
+      <button type="button" data-mode="spots">Free skate</button>
+      <button type="button" data-mode="lines">Jump lines</button>
+    </div>
+    <button type="button" id="travel-back" aria-label="Close travel menu">×</button>
   </header>
-  <nav id="travel-parks" aria-label="Jump parks"></nav>
+  <nav id="travel-parks" aria-label="Choose a park"></nav>
   <div id="travel-overview">
     <strong id="travel-name"></strong>
     <span id="travel-details"></span>
   </div>
   <div id="travel-lines"></div>
+  <div id="travel-spots" hidden>
+    <div id="spot-map"><img alt=""><div id="spot-pins"></div></div>
+    <div id="spot-list"></div>
+  </div>
   <p id="travel-tip"></p>
   <template id="line-row">
     <section class="line-row">
@@ -170,7 +178,7 @@
   <section class="selector" aria-labelledby="menu-title">
     <span class="eyebrow">PARK SELECT</span>
     <h1 id="menu-title">Choose your park</h1>
-    <nav id="new-parks" aria-label="New parks" hidden><span>New jump parks</span></nav>
+    <nav id="new-parks" aria-label="New parks" hidden><span>New parks</span></nav>
     <div class="carousel" aria-label="Park selection carousel">
       <button id="previous-map" class="arrow" type="button" aria-label="Previous park">‹</button>
       <article id="map-slide" class="arriving" aria-live="polite"></article>
@@ -208,8 +216,8 @@
 </section>
 <a id="mapcredit" hidden></a>
 <div id="toast" aria-live="polite"></div>
-<script type="module" src="./controls.js?v=lines1"></script>
-<script type="module" src="./menu.js?v=lines1"></script>
-<script type="module" src="./loader.js?v=lines1"></script>
+<script type="module" src="./controls.js?v=roam1"></script>
+<script type="module" src="./menu.js?v=roam1"></script>
+<script type="module" src="./loader.js?v=roam1"></script>
 </body>
 </html>

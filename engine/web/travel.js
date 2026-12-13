@@ -1,16 +1,16 @@
 // The only allowed destinations are authored starts from the built catalog.
 // A URL can pick one by ID, never supply coordinates or write arbitrary data.
-export const destinations = map => (map?.lines || []).flatMap(line => [
+export const destinations = map => map?.spots || (map?.lines || []).flatMap(line => [
   {id:line.id, label:line.title+' · Top', start:line.upper.start},
   {id:line.id+'-mid', label:line.title+' · Midpoint', start:line.lower.start},
 ]);
 
 export function lineURL(href, map, id) {
-  if (!destinations(map).some(stop=>stop.id===id)) throw Error('Unknown jump line');
+  if (!destinations(map).some(stop=>stop.id===id)) throw Error(map?.spots?'Unknown spot':'Unknown jump line');
   const url=new URL(href);
-  for (const name of ['local','smap','mapurl','args','teleport','show']) url.searchParams.delete(name);
+  for (const name of ['local','smap','mapurl','args','teleport','show','line','spot']) url.searchParams.delete(name);
   url.searchParams.set('map',map.name);
-  url.searchParams.set('line',id);
+  url.searchParams.set(map.spots?'spot':'line',id);
   return url.href;
 }
 
@@ -18,8 +18,8 @@ export function lineURL(href, map, id) {
 // spawn floats in a matching SKATE14 header change. The geometry, map name,
 // room identity, cached bytes and all other parks stay exactly as built.
 export function setLineStart(map,bytes,id) {
-  if (!map?.lines?.length) return null;
   const stops=destinations(map);
+  if (!stops.length) return null;
   const chosen=stops.find(stop=>stop.id===id) || stops[0];
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const decode=new TextDecoder();
@@ -30,7 +30,7 @@ export function setLineStart(map,bytes,id) {
       decode.decode(bytes.subarray(16,offset))!==map.name ||
       chosen.start.length!==4 || !chosen.start.every(Number.isFinite) ||
       !stops[0].start.every((v,i)=>view.getFloat32(offset+4*i,true)===Math.fround(v))) {
-    throw Error('The jump line does not match this park. Reload the park list.');
+    throw Error('The start does not match this park. Reload the park list.');
   }
   chosen.start.forEach((v,i)=>view.setFloat32(offset+4*i,v,true));
   return chosen;
@@ -40,7 +40,8 @@ export function setLineStart(map,bytes,id) {
 // travel. Whitespace in the JSON asset provides enough space to preserve
 // every existing destination and keep all SKPK1 offsets and lengths fixed.
 export function addTravelStops(pack,core,map) {
-  if (!map?.lines?.length) return false;
+  const stops=destinations(map);
+  if (!stops.length) return false;
   const {offset,size,hash}=pack.travel || {};
   if (hash!==pack.core.hash || core.length!==pack.core.size ||
       !Number.isSafeInteger(offset) || offset<8 || !Number.isSafeInteger(size) ||
@@ -52,7 +53,7 @@ export function addTravelStops(pack,core,map) {
   const bytes=core.subarray(offset,offset+size);
   const catalog=JSON.parse(decoder.decode(bytes));
   if (catalog.version!==1 || !Array.isArray(catalog.destinations)) return false;
-  for (const {id,label,start} of destinations(map)) {
+  for (const {id,label,start} of stops) {
     if (start.length!==4 || !start.every(Number.isFinite)) return false;
     const [x,y,z,heading]=start,c=Math.cos(heading),s=Math.sin(heading);
     // Engine destinations use ground elevation, while the .skate header
