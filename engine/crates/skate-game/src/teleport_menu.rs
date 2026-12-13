@@ -2,19 +2,6 @@
 use serde::Deserialize;
 use std::path::Path;
 
-// UI events can arrive between physics ticks. Only enqueue here. The
-// regular travel system owns the player and performs the move on its tick.
-#[cfg(target_arch = "wasm32")]
-thread_local! {
-    static RETURN_TO_START: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen(js_name = returnToStart)]
-pub fn return_to_start() {
-    RETURN_TO_START.set(true);
-}
-
 #[derive(Clone, Deserialize)]
 pub(crate) struct Destination {
     pub id: String,
@@ -101,7 +88,16 @@ struct TravelRoot;
 struct TravelRow(usize);
 #[derive(Component)]
 struct TravelScroll;
+#[cfg(target_arch = "wasm32")]
+impl Travel {
+    pub(crate) fn stop(&self, id: &str) -> Option<[[f32; 4]; 4]> {
+        self.rows.iter().find(|row| row.id == id)?.matrix
+    }
+}
+
 pub(crate) fn install(app: &mut App) {
+    #[cfg(target_arch = "wasm32")]
+    app.add_systems(PreUpdate, crate::web_ride::sync.after(interact));
     app.init_resource::<Travel>().add_systems(
         PreUpdate,
         interact
@@ -149,6 +145,8 @@ fn interact(
         travel.rows.retain(|d| {
             d.matrix.is_some() && map.path.as_ref().is_some_and(|p| same_map(p, &d.map))
         });
+        #[cfg(target_arch = "wasm32")]
+        crate::web_ride::set_stops(travel.rows.iter().map(|row| row.id.clone()).collect());
         if let Some(id) = &config.teleport {
             if map.generation == 0 {
                 if let Some(m) = travel
@@ -168,17 +166,6 @@ fn interact(
                         warn!("Initial travel: {e}");
                     }
                 }
-            }
-        }
-    }
-    #[cfg(target_arch = "wasm32")]
-    if RETURN_TO_START.replace(false) && !travel.open && !menu.open {
-        if skater.player_input.pending_teleport().is_some() {
-            RETURN_TO_START.set(true);
-        } else {
-            let target = skater.park_start;
-            if let Err(e) = skater.travel_to(target) {
-                warn!("Return to start: {e}");
             }
         }
     }
@@ -295,7 +282,11 @@ fn interact(
         if let Some(i) = chosen {
             if let Some(m) = travel.rows.get(i).and_then(|d| d.matrix) {
                 match skater.travel_to(m) {
-                    Ok(()) => menu.open = false,
+                    Ok(()) => {
+                        menu.open = false;
+                        #[cfg(target_arch = "wasm32")]
+                        crate::web_ride::event("travel");
+                    }
                     Err(e) => warn!("Travel: {e}"),
                 }
             }

@@ -1,0 +1,64 @@
+/* The ride panel draws outside the engine canvas and never consumes input. */
+#ride-hud {
+  position:fixed; z-index:10; pointer-events:none; user-select:none;
+  top:max(14px,env(safe-area-inset-top)); left:max(14px,env(safe-area-inset-left));
+  color:#f5fbff; font-variant-numeric:tabular-nums; --ride-color:#92f0d0;
+  filter:drop-shadow(0 3px 8px #03172742);
+}
+#ride-hud[hidden],#ride-hud [hidden],#ride-panel[hidden] { display:none; }
+.ride-board {
+  display:flex; align-items:center; position:relative;
+  min-width:235px; overflow:hidden; border-radius:7px;
+  border:1px solid #fff4; background:linear-gradient(110deg,#081827ec,#0c1c2cd4);
+  padding:10px 16px 12px 11px; gap:13px;
+}
+.ride-readout { display:grid; text-align:center; min-width:52px; }
+.ride-readout strong { color:var(--ride-color); font-size:32px; font-weight:900; letter-spacing:-.045em; line-height:1; }
+.ride-readout small { font-size:9px; font-weight:800; letter-spacing:.12em; }
+.ride-course { display:grid; padding-left:13px; border-left:1px solid #a9dafb55; row-gap:1px; }
+#ride-label { font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--ride-color); max-width:177px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#ride-value { font-weight:850; font-size:18px; line-height:1.18; }
+#ride-note { font-size:11px; color:#cae1f3; white-space:pre; }
+#ride-note[data-pace=ahead] { color:#92f0d0; }
+#ride-note[data-pace=behind] { color:#ffca8a; }
+#ride-meter { position:absolute; inset:auto 0 0 0; height:4px; background:#fff2; }
+#ride-meter span { height:100%; display:block; background:var(--ride-color); }
+#ride-trick { display:block; width:max-content; padding:4px 10px; border-radius:4px; font-size:13px; margin-top:5px; color:#111e2f; font-weight:950; background:var(--ride-color); }
+#ride-map { position:relative; overflow:hidden; width:136px; aspect-ratio:1; border-radius:8px; border:2px solid #f3faffbd; margin-top:9px; background:#091b2d; }
+#ride-image { width:100%; height:100%; object-fit:fill; opacity:.75; }
+#ride-pointer,#ride-marker { position:absolute; display:block; transform:translate(-50%,-50%); }
+#ride-pointer { filter:drop-shadow(0 1px 2px #001426); width:15px; height:18px; }
+#ride-pointer::before { content:''; display:block; width:100%; height:100%; background:white; clip-path:polygon(50% 0,100% 99%,50% 75%,0 99%); }
+#ride-marker { width:11px; height:11px; border:2px solid #14212c; border-radius:50%; background:#ffdc68; box-shadow:0 0 0 1px #fff; }
+#ride-panel { padding:14px; margin:0 0 14px; border:1px solid #afd8fb42; border-radius:9px; background:#07182888; }
+.ride-heading { display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+.ride-heading h3 { font-size:11px; margin:0; letter-spacing:.14em; text-transform:uppercase; color:#94f1d6; }
+#stat-best { font-size:12px; color:#cce2f2; text-align:right; }
+#ride-panel dl { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:12px 0; }
+#ride-panel dt { font-size:11px; color:#b4cde3; }
+#ride-panel dd { font-size:14px; font-weight:800; margin:2px 0 0; white-space:nowrap; }
+#ride-goals,.ride-actions { display:flex; gap:6px; flex-wrap:wrap; }
+#ride-goals { margin-bottom:12px; font-size:12px; color:#c2d8e7; }
+#ride-goals span { display:inline-flex; gap:5px; align-items:center; margin-right:8px; }
+#ride-goals .earned { color:#93f4ce; }
+#ride-goals b { font-size:15px; }
+#session-menu .ride-actions button { flex:auto; padding:8px 6px; font-size:11px; color:#d5e7fc; background:#18374e; }
+#session-menu .ride-actions button:disabled { opacity:.46; cursor:default; }
+#session-menu .ride-actions #mark-here { background:#1c554f; color:#c0ffeb; }
+@media(max-width:750px) {
+  #ride-panel dl { grid-template-columns:repeat(3,1fr); }
+  #ride-hud { transform:scale(.82); transform-origin:top left; }
+}
+@media(max-width:575px) {
+  #ride-hud { top:65px; transform:scale(.72); }
+  #ride-map { width:99px; }
+}
+@media(max-height:540px) {
+  #ride-map { width:90px; }
+}
+
+#you-are-here {
+  position:absolute; pointer-events:none; z-index:2; width:10px; height:10px;
+  transform:translate(-50%,-50%); background:#ff553c; border-radius:50%;
+  border:2px solid white; box-shadow:0 0 0 4px #fa5e4466,0 1px 6px #000c;
+}

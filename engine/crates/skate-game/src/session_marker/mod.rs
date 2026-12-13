@@ -35,6 +35,13 @@ pub(crate) struct SessionMarker {
     last_batch: u64,
 }
 
+#[cfg(target_arch = "wasm32")]
+impl SessionMarker {
+    pub(crate) fn position(&self) -> Option<[f32; 4]> {
+        self.marker.map(|m| m.transform[3])
+    }
+}
+
 pub(crate) struct SessionMarkerPlugin;
 impl Plugin for SessionMarkerPlugin {
     fn build(&self, app: &mut App) {
@@ -150,7 +157,11 @@ fn update(
         && state != 104
         && deck.basis.columns[1][1] > 0.71)
         || (p.state.category_12 == 500 && state == 500);
-    session.can_place = modifier
+    #[cfg(target_arch = "wasm32")]
+    let (quick_set, quick_return) = crate::web_ride::take_marker_request();
+    #[cfg(not(target_arch = "wasm32"))]
+    let (quick_set, quick_return) = (false, false);
+    session.can_place = (modifier || quick_set)
         && state_allowed
         && p.surface_default_mode != 8
         && validation.check(physics.world(), transform[3]);
@@ -160,7 +171,11 @@ fn update(
         && !matches!(state, 104 | 502);
     session.visible = modifier;
     // A retained Pad publication must not turn one .pressed into repeated sets.
-    if set && session.last_batch != input.consumed_batches {
+    if quick_set || (set && session.last_batch != input.consumed_batches) {
+        #[cfg(target_arch = "wasm32")]
+        if quick_set {
+            crate::web_ride::event(if session.can_place { "saved" } else { "unsafe" });
+        }
         if session.can_place {
             session.marker = Some(Marker {
                 transform,
@@ -185,14 +200,30 @@ fn update(
             .distance(Vec3::from_slice(&m.transform[3][..3]))
     });
     let usable = session.can_return;
-    while session.ui_time >= 1. / 60. {
-        session.ui_time -= 1. / 60.;
-        let step = session.hold.update(held, usable, distance, ready);
+    if quick_return {
+        session.hold.cancel();
+        session.progress = 0.;
+        #[cfg(target_arch = "wasm32")]
+        crate::web_ride::event(if session.marker.is_none() { "missing" } else { "blocked" });
+    }
+    let mut instant = quick_return;
+    while instant || session.ui_time >= 1. / 60. {
+        if !instant {
+            session.ui_time -= 1. / 60.;
+        }
+        let step = if instant {
+            instant = false;
+            state::Step { progress: 0., relocate: usable && ready }
+        } else {
+            session.hold.update(held, usable, distance, ready)
+        };
         session.progress = step.progress;
         if step.relocate {
             if let Some(target) = session.marker {
                 match skater.player_input.request_teleport(target.transform) {
                     Ok(()) => {
+                        #[cfg(target_arch = "wasm32")]
+                        crate::web_ride::event("retry");
                         skater.animation.restore_foot_forward(target.foot_forward);
                         skater
                             .teleport_state

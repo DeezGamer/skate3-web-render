@@ -1,5 +1,6 @@
 // Four connected courses. Each kilometre ends with a 73 m transfer deck,
 // so the next descent can be reached from any of the routes on foot or board.
+import { fireline, lavaChannel, beacons } from './fireline.mjs';
 import { Park } from './geometry.mjs';
 import { section, ride, connect, markersAt, fence, centers, markers, finishPark } from './lines.mjs';
 import { hip, ledge, chevrons } from './courses.mjs';
@@ -36,7 +37,7 @@ const neon={
     neonPink:'ff488d',neonTeal:'49efed',neonGold:'ffa839',neonTube:'9062ff',ivory:'ffdfcc',aqua:'45d2c2'},
   theme:{deck:'ink',table:'alloy',bridge:'haze',skirt:'ink',bank:'carbon',light:'neonPink'},
 };
-const styleCount={mega:3,vert:4,flow:4,rail:4,slalom:4,hips:4,double:5};
+const styleCount={boost:3,carve:4,doubleset:6,mega:3,vert:4,flow:4,rail:4,slalom:4,hips:4,double:5};
 
 function transfer(p,z,h,stage) {
   for(const [i,x] of [-54,0,54].entries()) {
@@ -178,6 +179,7 @@ function marathon(spec) {
   Object.assign(p.colors,{side:'384562',wood:'b6886e'},colors);
   p.theme=theme;
   p.marathon={km:total,drop:level[0]};
+  if(spec.stageNames)p.marathon.stages=spec.stageNames;
   p.lines=[];
   const outer=[];
   for(const [i,[id,title,hint,mat,sequence]] of routes.entries()) {
@@ -213,14 +215,17 @@ function marathon(spec) {
     transfer(p,z,h,k);
     for(const side of sides) {
       const edge=side===1?outer[3][k][1]:outer[0][k][0];
-      if(spec===atlas)valley(p,edge,side,z,h,drop,k);
+      if(spec===fireline)lavaChannel(p,edge,side,z,h,drop,k);
+      else if(spec===atlas)valley(p,edge,side,z,h,drop,k);
       else fence(p,edge,side);
     }
+    if(spec===fireline)beacons(p,z,h,k);
     if(spec===neon)skyline(p,z,h,drop,k);
   }
   p.box(theme.skirt,-width,width,-half-.6,-half,-9,level[0]+1.9);
   finishPark(p,half,width);
   return p;
 }
+export const firelineRidge=()=>marathon(fireline);
 export const atlasMegaPark=()=>marathon(atlas);
 export const neonDivide=()=>marathon(neon);

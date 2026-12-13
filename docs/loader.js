@@ -4,7 +4,7 @@
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
-import { destinations, setLineStart, addTravelStops } from './travel.js?v=return1';
+import { destinations, setLineStart, addTravelStops } from './travel.js?v=ride1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { tuneSession } from './mods.js?v=tune1';
 import { localId, readProject, buildProject } from './park-model.js?v=studio1';
@@ -430,7 +430,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=return1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=ride1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
@@ -553,7 +553,8 @@ async function main() {
   }
 
   status('Starting engine (decoding map, compiling shaders)...');
-  const { default: init, returnToStart } = await import('./skate3rust.js?v=return1');
+  const { default: init, returnToStart, readRide, rideEvent, pickStart, markSpot, retrySpot } =
+    await import('./skate3rust.js?v=ride1');
   try {
     const running = init(wasmBytes ? { module_or_path: wasmBytes } : undefined);
     wasmBytes = null;
@@ -568,6 +569,7 @@ async function main() {
   overlay.hidden = true;
   document.getElementById('bevy').focus();
   globalThis.SKATE_RETURN_TO_START = returnToStart;
+  globalThis.SKATE_RIDE = { readRide, rideEvent, pickStart, markSpot, retrySpot };
   globalThis.SKATE_GAME_READY = true;
   window.dispatchEvent(new Event('skate-ready'));
   reportGameHub('ready');

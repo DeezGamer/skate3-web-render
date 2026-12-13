@@ -134,7 +134,6 @@
 #session-menu input[role=switch]:checked { background:#95e9ce; border-color:#95e9ce; }
 #session-menu input[role=switch]:checked::before { transform:translateX(18px); background:#102b39; }
 @media(max-width:480px) {
-  #map-dots { gap:5px; }
   #menu-screen .slide-nav { gap:6px; }
   #menu-screen .map-dot { width:6px; }
   #menu-screen .map-dot.active { width:14px; }
@@ -149,13 +148,11 @@
 #map-maker:hover {background:#21545a;border-color:#a0efd7}
 #map-maker svg {width:19px;height:19px}
 #edit-park {grid-column:1/-1}
-#map-dots {flex-wrap:wrap;max-width:min(65vw,410px)}
 #map-slide canvas {position:absolute;inset:0}
 @media(max-width:600px) {
   .park-actions {flex-wrap:wrap;gap:7px}
   #map-maker {padding:8px 12px;font-size:12px}
   #map-maker svg {width:16px;height:16px}
-  #map-dots {gap:4px;max-width:calc(100vw - 88px)}
   #menu-screen #start-game {padding-inline:12px}
   #park-list {width:105px}
 }

@@ -57,6 +57,7 @@ export function featureScene(bytes) {
 }
 
 const views={
+  FirelineRidge:[[-172,2393,-7963],[73,2160,-7486],83],
   AtlasMegaPark:[[137,1692,-5938],[-36,1487,-5580],77],
   NeonDivide:[[-91,1165,-3960],[41,1049,-3750],81],
   SunstoneMesa:[[190,531,-1370],[-102,290,-912],75],

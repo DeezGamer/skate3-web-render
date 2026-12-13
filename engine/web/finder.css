@@ -1,0 +1,67 @@
+#menu-screen .slide-nav { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:12px; }
+.slide-nav button, #park-finder button {
+  background:#102b42db; border:1px solid #a0d9ff55; color:#e2f2ff;
+  display:flex; align-items:center; justify-content:center; border-radius:7px;
+  font-weight:700; font-size:12px; gap:8px; padding:7px 12px; cursor:pointer;
+}
+#menu-screen .slide-nav button { height:34px; }
+#menu-screen #map-position { min-width:0; padding-left:10px; color:#9ad9fc; border-left:1px solid #a3ccde55; }
+#menu-screen #save-park,#park-finder .tile-star { font-size:21px; padding:0; width:34px; }
+.slide-nav button:hover:not(:disabled),#park-finder button:hover { border-color:#98f9e0; color:#fff; }
+.slide-nav button:focus-visible, #park-finder :focus-visible { outline:2px solid #93f4ce; outline-offset:2px; }
+#park-finder { width:min(1050px,calc(100vw - 24px)); height:min(800px,calc(100dvh - 32px)); max-width:none; max-height:none;
+  background:linear-gradient(140deg,#14334e,#081a2b 70%); color:white; border-radius:14px;
+  border:1px solid #98d6ff68; padding:clamp(14px,2.7vw,27px);
+  overflow:hidden; box-shadow:0 16px 70px #020b13b8; }
+#park-finder[open] { display:flex; flex-direction:column; }
+#park-finder::backdrop { background:#020b15cc; backdrop-filter:blur(7px); }
+.finder-head { display:flex; align-items:center; gap:15px; }
+#finder-title { font-size:27px; line-height:1.2; margin:2px 0; letter-spacing:-.035em; }
+#finder-count { text-transform:uppercase; color:#96efda; font-size:10px; font-weight:900; letter-spacing:.15em; }
+#find-park { flex:1; max-width:380px; min-width:0; background:#0b2033; color:white;
+  padding:12px 14px; border-radius:7px; border:1px solid #addefb70; margin-left:auto; font:500 14px system-ui; }
+#find-park::placeholder { color:#aac7db; }
+#park-finder #close-finder { font-size:23px; padding:0; width:37px; height:37px; }
+#park-filters { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 15px; }
+#park-filters button { background:none; padding-block:8px; }
+#park-filters button[aria-pressed=true] { background:#9cf3d4; color:#072a30; border-color:#9cf3d4; }
+#park-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px;
+  padding:4px 7px 10px 4px; overflow-y:auto; overscroll-behavior:contain; align-content:start; scrollbar-color:#61899d #102234; }
+.park-tile { position:relative; min-width:0; }
+#park-gallery .tile-open { display:block; text-align:left; border-radius:9px; background:#142f46;
+  overflow:hidden; padding:0 0 14px; width:100%; height:100%; transition:border-color .17s; }
+#park-gallery .tile-open[aria-current=true] { border-color:#99f8d8; box-shadow:0 0 0 1px #99f8d8; }
+#park-gallery .tile-open strong { display:block; font-size:16px; letter-spacing:-.015em; margin:10px 13px 2px; overflow-wrap:anywhere; }
+#park-gallery .tile-open small { display:block; min-height:2.8em; font-size:11px; line-height:1.4; margin:0 13px; font-weight:500; color:#bdd8ea; }
+.tile-photo { display:block; aspect-ratio:2.15; width:100%; position:relative; overflow:hidden; background:#091b2d; }
+.tile-photo img,.tile-photo svg { display:block; width:100%; height:100%; object-fit:cover; }
+.tile-photo > span { position:absolute; left:9px; bottom:9px; background:#0e1f31e8; color:#bdfceb; font-size:10px; letter-spacing:.08em; padding:4px 8px; border-radius:4px; }
+.tile-custom { display:grid; place-items:center; background:repeating-linear-gradient(135deg,#193b53,#193b53 24px,#15334c 24px,#15334c 48px); color:#bdfceb; }
+#park-finder .tile-star { position:absolute; right:9px; top:9px; background:#061524d9; border-color:#fff5; height:34px; }
+#save-park[aria-pressed=true],#park-finder .tile-star[aria-pressed=true] { color:#ffda69; border-color:#ffda69; }
+#finder-empty { color:#b8d8eb; text-align:center; margin:auto; }
+@media(max-width:780px) {
+  #park-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  #park-filters button { padding:6px 8px; }
+}
+@media(max-width:570px) {
+  .finder-head { flex-wrap:wrap; gap:8px; }
+  #finder-title { font-size:22px; }
+  #find-park { order:3; max-width:none; flex-basis:100%; }
+  #close-finder { margin-left:auto; }
+  #park-filters { margin:12px 0 8px; }
+  #park-filters button { font-size:11px; }
+  #park-gallery .tile-open small { display:none; }
+  #park-gallery .tile-open strong { font-size:13px; margin-inline:9px; }
+  #park-finder .tile-star { top:4px; right:4px; height:28px; width:28px; font-size:17px; }
+  .tile-photo { aspect-ratio:1.45; }
+  .tile-photo > span { font-size:8px; padding:3px 5px; bottom:5px; left:5px; }
+  .slide-nav button { padding:6px 7px; font-size:11px; }
+}
+@media(min-width:691px) {
+  #travel-parks.line-parks { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-height:780px) {
+  #menu-screen .slide-nav { margin-top:8px; }
+  #menu-screen .slide-nav button { height:30px; }
+}

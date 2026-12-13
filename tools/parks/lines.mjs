@@ -13,6 +13,9 @@ const markers = ['66f3b0','54cdff','ffca4c','ff7088'];
 // Each row below describes a discipline. Adjacent lanes join above the
 // banks, with no gaps, shared vertical walls or collision-only barriers.
 const styles = {
+  boost:  {pitch:1.02,bank:5.5, width:13, bend:1, rail:0, drop:.64, label:'Sky jump'},
+  carve:  {pitch:.58, bank:9.5, width:13, bend:7, rail:0, drop:.45, label:'Superpipe'},
+  doubleset:{pitch:.66,bank:2.8,width:12, bend:2, rail:1, drop:.46, label:'Six pack'},
   flow:   {pitch:.52, bank:2.0, width:13, bend:2, rail:0, drop:.43, label:'Flow'},
   hips:   {pitch:.71, bank:3.9, width:10, bend:4, rail:1, drop:.53, label:'Hips'},
   vert:   {pitch:.78, bank:7.8, width:10, bend:1, rail:1, drop:.48, label:'Halfpipe'},
@@ -63,7 +66,7 @@ function section(origin,height,base,distance,type,count,seed,long=false) {
     const end=i===count-1?finish:first.z+span;
     const floor=i===count-1?base:height-fall*(style.drop+(1-style.drop)*t);
     const approach=span*(type==='rail'?.22:.15);
-    const length=Math.min(long && type==='mega'?39:27,span*(type==='double' && i%2===0?.162:.205));
+    const length=Math.min(type==='boost'?45:long && type==='mega'?39:27,span*(type==='double' && i%2===0?.162:.205));
     const pitch=style.pitch*(.94+.09*Math.sin((seed+1)*1.4+i*2.5));
     const lip=first.z+approach+length;
     const rise=length*pitch/2, crest=first.y+rise;
@@ -96,7 +99,7 @@ function surface(p,material,a,b,c,d,s=1,solid=true) {
 
 function ride(p,x,course,paint,mat) {
   const {rows,style,type}=course, edges=[[],[]];
-  const banks=type==='vert'?[0,.24,.45,.64,.79,.9,1]:[0,.38,.7,1];
+  const banks=type==='vert'||type==='carve'?[0,.24,.45,.64,.79,.9,1]:[0,.38,.7,1];
   for(let i=0;i<rows.length;i++) {
     const row=rows[i],previous=rows[i-1];
     const edge=(s,k)=>corner(row,x,style,s,k);
@@ -128,7 +131,7 @@ function ride(p,x,course,paint,mat) {
     if(row.part!=='table')continue;
     const end=rows.findIndex((r,j)=>j>i&&r.part!=='landing');
     if(style.rail)runs.push([i-1,Math.max(i+1,end-2),runs.length%2?-1:1]);
-    else if(type!=='mega') {
+    else if(type!=='mega'&&type!=='boost') {
       // Put the table rail on the outside of the turn. Following the
       // inside edge can carry it across the rider's straight landing path.
       const outside=Math.sign(rows[i-1].bend+row.bend)||-1;
@@ -141,7 +144,7 @@ function ride(p,x,course,paint,mat) {
       ribbonRail(p,pts,paint,true,p.marathon?7:3);
     }
   }
-  if(type==='vert') {
+  if(type==='vert'||type==='carve') {
     for(const rim of edges) {
       const run=rim.filter(([,,z])=>z>rows[0].z+64 && z<rows.at(-1).z-50);
       ribbonRail(p,run.map(([u,v,w])=>[u,v+.06,w]),paint,false);
@@ -237,6 +240,11 @@ function tunnel(p,x,z,paint) {
 }
 function finishPark(p,z,width) {
   p.strip(p.theme.deck,-width,width,z,z+99,0);
+  // The first edge is also the exact timing plane used by the ride HUD.
+  for(let row=0;row<2;row++)for(let j=0;j<96;j++) {
+    const cell=2*width/96, left=-width+cell*j;
+    p.strip((j+row)%2?'graphite':'white',left,left+cell,z+row*cell,z+(row+1)*cell,.027,.027,false);
+  }
   for(let col=0;col<4;col++) {
     const x=centers[col],paint='neonLine'+col;
     p.quarter(x-18,x+18,z+61,8+col*3,1,p.theme.table,paint);

@@ -1,11 +1,11 @@
+import { finder } from './park-finder.js?v=ride1';
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
 import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=studio1';
 import { createView } from './park-view.js?v=studio1';
-import { pickDestination, travelMenu } from './travel-menu.js?v=return1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=ride1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
-const dots = document.getElementById('map-dots');
 const position = document.getElementById('map-position');
 const start = document.getElementById('start-game');
 const lines = document.getElementById('pick-line');
@@ -18,6 +18,7 @@ const catalog = document.getElementById('park-list');
 const localFile = document.getElementById('park-file');
 let maps = [];
 let active = 0;
+const browser=finder({maps:()=>maps,current:()=>active,choose});
 
 const hasSelectedMap = () => {
   const params = new URLSearchParams(location.search);
@@ -80,16 +81,7 @@ function render() {
   position.textContent = `${String(active + 1).padStart(2, '0')} / ${String(maps.length).padStart(2, '0')}`;
   previous.disabled = maps.length < 2;
   next.disabled = maps.length < 2;
-  dots.replaceChildren(...maps.map((item, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `map-dot${index === active ? ' active' : ''}`;
-    button.setAttribute('aria-label', `Show ${item.title || mapTitle(item.name)}`);
-    button.title = item.title || mapTitle(item.name);
-    button.setAttribute('aria-current', index === active ? 'true' : 'false');
-    button.addEventListener('click', () => choose(index));
-    return button;
-  }));
+  browser.sync();
 }
 
 function choose(index) {
@@ -134,8 +126,9 @@ start.addEventListener('click', () => {
   location.assign(url.toString());
 });
 addEventListener('keydown', (event) => {
-  if (screen.hidden || travelMenu.open || document.getElementById('session-menu').open || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
-  if (event.key === 'ArrowLeft') { event.preventDefault(); choose(active - 1); }
+  if (screen.hidden || browser.panel.open || travelMenu.open || document.getElementById('session-menu').open || event.altKey || event.ctrlKey || event.metaKey || event.target === catalog) return;
+  if (event.key === '/') { event.preventDefault(); document.getElementById('browse-parks').click(); }
+  else if (event.key === 'ArrowLeft') { event.preventDefault(); choose(active - 1); }
   else if (event.key === 'ArrowRight') { event.preventDefault(); choose(active + 1); }
   else if (event.key === 'Enter' && !start.disabled && !event.target.closest?.('button,a')) {
     event.preventDefault(); start.click();
@@ -146,7 +139,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=return1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=ride1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];

@@ -1,8 +1,9 @@
+import { rideControls } from './ride.js?v=ride1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickDestination, travelMenu } from './travel-menu.js?v=return1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=ride1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -57,7 +58,8 @@ const save = document.getElementById('save-mods');
 const resume = document.getElementById('resume-game');
 const restart = document.getElementById('quick-restart');
 const teleport = document.getElementById('teleport');
-teleport.addEventListener('click',()=>pickDestination(globalThis.SKATE_TRAVEL_PARKS,globalThis.SKATE_MAP_NAME,true));
+const ride = rideControls({showNotice,closeMenu,focusGame});
+teleport.addEventListener('click',()=>pickDestination(globalThis.SKATE_TRAVEL_PARKS,globalThis.SKATE_MAP_NAME,true,ride.location));
 const grid = document.getElementById('mod-grid');
 const presetBar = document.getElementById('presets');
 const rows = new Map();
@@ -182,6 +184,7 @@ function openMenu() {
   document.getElementById('edit-park').textContent = remix ? 'Remix this park' : 'Edit this park';
   document.getElementById('mod-settings').hidden = online;
   resume.textContent = online ? 'Back to game' : 'Resume';
+  ride.refreshPanel();
   setDraft(activeMods());
   if (document.pointerLockElement === canvas) document.exitPointerLock();
   dialog.showModal();
@@ -254,12 +257,14 @@ function shortcut(event) {
   }
   const r = event.code === 'KeyR' || letter === 'r';
   const t = event.code === 'KeyT' || letter === 't';
-  if (r || t) {
+  const action=({KeyM:'markSpot',KeyG:'retrySpot',KeyH:'hud',KeyN:'next'})[event.code];
+  if (r || t || action) {
     if (!ready || !inPark || dialog.open || (t && online) ||
         event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.type !== 'keydown' || event.repeat) return;
+    if (action) return ride.request(action);
     if (r) return returnToStart();
     const time = {...settings.time,on:!settings.time.on};
     saveMods({...settings,time});

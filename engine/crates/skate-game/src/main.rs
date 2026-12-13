@@ -58,6 +58,8 @@ mod world;
 #[cfg(target_arch = "wasm32")]
 mod web;
 #[cfg(target_arch = "wasm32")]
+mod web_ride;
+#[cfg(target_arch = "wasm32")]
 mod lite;
 
 /// Startup failures: stderr natively, console + page message on the web.

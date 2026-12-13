@@ -20,7 +20,7 @@ test('browser engine matches the manifest and exposes a live teleport',async()=>
 });
 
 test('new starting decks are available through both travel menus',()=>{
-  assert.deepEqual(additions.map(m=>m.name),['AtlasMegaPark','NeonDivide','SunstoneMesa']);
+  assert.deepEqual(additions.map(m=>m.name),['FirelineRidge','AtlasMegaPark','NeonDivide','SunstoneMesa']);
   const core=Buffer.concat(pack.core.parts.map(read)),{offset,size}=pack.travel;
   const backup=Buffer.from(core.subarray(offset,offset+size));
   for(const map of additions) {
@@ -81,7 +81,7 @@ for(const map of additions.filter(m=>m.marathon))test(map.name+' runs continuous
   }
   for(let z=1000-half;z<half;z+=1000) {
     const height=floor(0,z-22);
-    const width=map.name==='AtlasMegaPark'?135:99;
+    const width=map.name==='NeonDivide'?99:117;
     for(let x=-width;x<=width;x+=.5)assert.ok(Math.abs(floor(x,z-22)-height)<.002,'deck '+[x,z]);
   }
   if(map.name==='AtlasMegaPark') {

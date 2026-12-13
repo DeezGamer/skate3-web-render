@@ -1,5 +1,6 @@
+import { mapPoint } from './ride-stats.js?v=ride1';
 import { mapTitle } from './map-art.js';
-import { lineURL } from './travel.js?v=return1';
+import { lineURL } from './travel.js?v=ride1';
 
 export const travelMenu=document.getElementById('travel-menu');
 const parks=document.getElementById('travel-parks');
@@ -38,6 +39,11 @@ function destinationButton(button,map,id) {
       window.dispatchEvent(new Event('skate-return'));
       return;
     }
+    if(map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_RIDE && globalThis.SKATE_NATIVE_TRAVEL) {
+      travelMenu.close();
+      window.dispatchEvent(new CustomEvent('skate-travel',{detail:{map,id}}));
+      return;
+    }
     location.assign(lineURL(location.href,map,id));
   });
 }
@@ -66,10 +72,17 @@ function lineRow(map,line,index) {
   return row;
 }
 
-function showSpots(map) {
+function showSpots(map,position) {
   const [left,right,back,front]=map.bounds;
   const image=spots.querySelector('img');
   image.src=map.overview;
+  const dot=document.getElementById('you-are-here');
+  dot.hidden=!position;
+  if(position) {
+    const [x,y]=mapPoint(map.bounds,position.x,position.z);
+    dot.style.left=x+'%';
+    dot.style.top=y+'%';
+  }
   image.alt='Overhead map of '+mapTitle(map.name);
   pins.replaceChildren();
   rows.replaceChildren();
@@ -127,7 +140,7 @@ function showSpots(map) {
   }
 }
 
-export function pickDestination(maps,current,paused=false) {
+export function pickDestination(maps,current,paused=false,position=null) {
   const catalog=maps.filter(map=>map.spots?.length || map.lines?.length);
   if(!catalog.length || travelMenu.open)return;
   document.getElementById('travel-kicker').textContent=paused?'Teleport':'Park select';
@@ -147,12 +160,13 @@ export function pickDestination(maps,current,paused=false) {
     overview.style.backgroundImage='linear-gradient(90deg,#061829f2,#061829af 42%,#06182915),url("'+map.preview+'")';
     spots.hidden=!free;
     list.hidden=free;
-    if(free)showSpots(map);
+    if(free)showSpots(map,paused&&current===map.name?position:null);
     else list.replaceChildren(...map.lines.map((line,i)=>lineRow(map,line,i)));
     const instant=paused && map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_NATIVE_TRAVEL;
     tip.textContent=paused
-      ? 'R instantly returns you to your start. Picking a different start loads it for your next run.'+
-        (instant?' Use Enter → Teleport for instant travel here.':'')
+      ? instant&&globalThis.SKATE_RIDE
+        ? 'Travel instantly within this park. R returns to your chosen start. M saves a separate marker and G takes you there.'
+        : 'Switching parks loads the selected map. R returns to your start without reloading.'
       : map.districts?'Pick a district or a numbered pin to drop in. P → Teleport opens the map. R takes you back to your start.'
         : free?'Pick a pin or a spot to start skating. Press P → Teleport to switch spots or R to return to your start.'
         :map.marathon?'Choose a line and a kilometre marker. Switch lines at each flat deck. R returns to your chosen marker.'
