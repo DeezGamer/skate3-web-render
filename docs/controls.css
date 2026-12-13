@@ -321,3 +321,29 @@
   #spot-list { grid-template-columns:1fr; }
   #spot-list small { grid-column:2; }
 }
+
+#new-parks button.world-park { border-color:#fac84d; color:#ffe7a5; }
+#new-parks button.world-park[aria-pressed=true] { background:#ffd465; color:#182d3e; }
+#travel-menu.world { width:min(786px,calc(100vw - 26px)); }
+.world #travel-overview { margin-top:15px; }
+.world #travel-spots { grid-template-columns:1.18fr 1fr; }
+#travel-districts { display:flex; flex-wrap:wrap; gap:6px; margin-top:13px; }
+#travel-districts button { padding:9px 7px; flex:1; }
+#travel-districts button[aria-pressed=true] { background:#ffd465; color:#122d3a; }
+.world #spot-list { align-self:stretch; grid-template-rows:repeat(5,1fr); gap:7px; }
+.world #spot-list button { padding:8px 10px; row-gap:0; }
+.world #spot-list strong { align-self:end; }
+.world #spot-list small { align-self:start; }
+.world #spot-pins button { background:#ffda6e; color:#132637; border-color:#112c45; }
+.world #spot-pins .outside { background:#18394aeb; color:white; border-color:#e9f7ff; }
+.world #spot-pins button:is([aria-current],.highlight) { background:#98ffdb; border-color:#082c41; }
+@media(max-width:610px) {
+  .world #travel-spots { grid-template-columns:1fr; }
+  .world #spot-map { width:min(100%,380px); }
+  .world #spot-list { grid-template-columns:1fr; grid-template-rows:auto; }
+  .world #spot-list small { grid-column:2; }
+  #travel-districts button { padding:7px 6px; font-size:12px; }
+  #travel-mode button { padding:9px 5px; font-size:12px; }
+  .world #spot-pins button { width:26px; height:26px; font-size:12px; }
+  #new-parks button.world-park { width:92%; }
+}

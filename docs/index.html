@@ -85,7 +85,7 @@
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 </style>
-<link rel="stylesheet" href="./controls.css?v=roam1">
+<link rel="stylesheet" href="./controls.css?v=coast1">
 </head>
 <body>
 <div id="game-controls" class="game-controls" role="group" aria-label="Game controls">
@@ -140,6 +140,7 @@
     <div id="travel-mode" role="group" aria-label="Park type">
       <button type="button" data-mode="spots">Free skate</button>
       <button type="button" data-mode="lines">Jump lines</button>
+      <button type="button" data-mode="world">World</button>
     </div>
     <button type="button" id="travel-back" aria-label="Close travel menu">×</button>
   </header>
@@ -148,6 +149,7 @@
     <strong id="travel-name"></strong>
     <span id="travel-details"></span>
   </div>
+  <nav id="travel-districts" aria-label="Choose a district" hidden></nav>
   <div id="travel-lines"></div>
   <div id="travel-spots" hidden>
     <div id="spot-map"><img alt=""><div id="spot-pins"></div></div>
@@ -216,8 +218,8 @@
 </section>
 <a id="mapcredit" hidden></a>
 <div id="toast" aria-live="polite"></div>
-<script type="module" src="./controls.js?v=studio1"></script>
-<script type="module" src="./menu.js?v=studio1"></script>
-<script type="module" src="./loader.js?v=studio1"></script>
+<script type="module" src="./controls.js?v=coast1"></script>
+<script type="module" src="./menu.js?v=coast1"></script>
+<script type="module" src="./loader.js?v=coast1"></script>
 </body>
 </html>

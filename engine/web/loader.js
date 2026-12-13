@@ -423,7 +423,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=studio1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=coast1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.

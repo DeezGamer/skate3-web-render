@@ -8,7 +8,7 @@ This repository hosts the unofficial Skate3Web browser build from Igu2012/skate3
 - Publish directory: `docs`
 - Blueprint: `render.yaml`
 
-The build uses Node.js 22.7+ and curl, with no npm dependencies. It keeps the prebuilt runtime, fixes the original Mega Park spawn, generates 27 original courses, and adapts the pinned upstream Feature Park for the browser. It writes previews, overhead maps, validated physics offsets, travel destinations and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
+The build uses Node.js 22.7+ and curl, with no npm dependencies. It keeps the prebuilt runtime, fixes the original Mega Park spawn, generates 28 original courses, and adapts the pinned upstream Feature Park for the browser. It writes previews, overhead maps, validated physics offsets, travel destinations and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
 
 To build offline, supply the pinned original Feature Park as the second argument to `node tools/parks/build.mjs docs path/to/blender_bake_showcase.skate`. The script checks the source digest in either mode.
 
@@ -26,13 +26,19 @@ Open **Mods** before skating or pause during a solo run. Select a preset or adju
 
 The park dropdown also offers **Open .skate file** in solo play. It reads a compatible SKATE14 or SKATE15 park locally. Console DLC packages are unsupported.
 
+## Skybreak Coast
+
+Open **Skybreak Coast** from the featured parks and choose **Start skating** for the 382 m summit. Follow the gold markings down the 2.28 km main route and turn onto a side avenue to explore. The five terraces share one continuous 2.4 km × 2.4 km map. Each has five starts.
+
+Use **World map** before dropping in or **P → Teleport → World** during a run. Select a district or hover over a pin to see its spot names. **R** reloads the selected start. For instant travel on the same map, open **Enter → Teleport**. Skybreak Coast is a built-in world beyond the dimensions of the map maker.
+
 ## Free skate and jump parks
 
 Choose **Park map** for a top-down view of Metro Exchange, Pine Ridge, Carnival Pier, Dust Circuit, Crown Mega Park, Civic Square, Freight Harbor or Mirage Resort. Select a numbered pin or its matching spot name. Each park connects six starting spots on one continuous deck. In Crown Mega Park, the main drop and the west tower meet in the arena between the bowls, stairs and spine court. The previous Mega Park remains in the full park list.
 
 Dragon Peaks, Sunset Keys, Rocket Works and Prism Falls each have four jump lines. On park select choose **Pick a line** and start from the top or the halfway deck. The chart shows elevation and the dot marks the midpoint. The jump counts cover the distance remaining from each start.
 
-During a run press **P** and select **Teleport**. Switch between **Free skate** for 48 spots and **Jump lines** for 32 starts. Choosing one reloads the park, keeps saved settings and sets the **R** restart point. Press **Enter** and choose **Teleport** in the engine menu for instant travel inside the current park. This leaves the restart point unchanged.
+During a run press **P** and select **Teleport**. Choose **World** for Skybreak Coast, **Free skate** for 48 spots, or **Jump lines** for 32 starts. Choosing one reloads the park, keeps saved settings and sets the **R** restart point. Press **Enter** and choose **Teleport** in the engine menu for instant travel inside the current park. This leaves the restart point unchanged.
 
 The loader applies the spawn and the current park's destinations to in-memory session copies. The original downloads stay cached. After preparing a build, run `node --test tools/parks/test.mjs tools/parks/*.test.mjs`. Set `PARK_PACK_DIR` to test a different publish directory.
 

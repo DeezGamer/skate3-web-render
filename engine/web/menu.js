@@ -1,7 +1,7 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
 import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=studio1';
 import { createView } from './park-view.js?v=studio1';
-import { pickDestination, travelMenu } from './travel-menu.js?v=studio1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=coast1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -44,7 +44,7 @@ function render() {
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.spots ? '<span class="new-flag">Free skate</span>' : map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
+      ${map.districts ? '<span class="new-flag">Open world</span>' : map.spots ? '<span class="new-flag">Free skate</span>' : map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
@@ -60,7 +60,7 @@ function render() {
   maker.title = map.remix ? 'Open an editable copy in the map maker' : '';
   start.disabled = false;
   lines.hidden = !map.lines?.length && !map.spots?.length;
-  lines.textContent = map.spots ? 'Park map' : 'Pick a line';
+  lines.textContent = map.districts ? 'World map' : map.spots ? 'Park map' : 'Pick a line';
   if (map.custom) {
     try {
       const park = readProject(map.custom);
@@ -146,7 +146,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=studio1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=coast1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];
@@ -172,6 +172,7 @@ async function initializeMenu() {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.name = map.name;
+      if (map.districts) button.className = 'world-park';
       button.textContent = mapTitle(map.name);
       button.addEventListener('click', () => choose(i));
       featured.append(button);

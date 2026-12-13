@@ -9,7 +9,7 @@ import { readCollision } from './collision-test-helper.mjs';
 const root=process.env.PARK_PACK_DIR || 'docs';
 const read=file=>readFileSync(join(root,file));
 const pack=JSON.parse(read('pack.json'));
-const parks=pack.maps.filter(m=>m.spots);
+const parks=pack.maps.filter(m=>m.spots&&!m.districts);
 const pools={
   CrownMegaPark:[[-81,-46,8],[91,3,4.8]],CivicSquare:[[0,0,1.7]],
   FreightHarbor:[[-69,-59,6.8]],MirageResort:[[56,60,6.2],[49,-22,3.35]],

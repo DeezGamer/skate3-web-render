@@ -2,7 +2,7 @@ import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickDestination, travelMenu } from './travel-menu.js?v=studio1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=coast1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');

@@ -6,6 +6,8 @@ const parks=document.getElementById('travel-parks');
 const list=document.getElementById('travel-lines');
 const overview=document.getElementById('travel-overview');
 const modes=document.getElementById('travel-mode');
+const districts=document.getElementById('travel-districts');
+const category=map=>map.districts?'world':map.spots?'spots':'lines';
 const spots=document.getElementById('travel-spots');
 const pins=document.getElementById('spot-pins');
 const rows=document.getElementById('spot-list');
@@ -61,7 +63,15 @@ function showSpots(map) {
   image.alt='Overhead map of '+mapTitle(map.name);
   pins.replaceChildren();
   rows.replaceChildren();
-  for(const [i,{id,label,hint,start:[x,,z]}] of map.spots.entries()) {
+  districts.replaceChildren();
+  function focusDistrict(name) {
+    for(const b of districts.children)b.setAttribute('aria-pressed',String(name===b.textContent));
+    map.spots.forEach(({district},i)=>{
+      rows.children[i].hidden=name!==district;
+      pins.children[i].classList.toggle('outside',name!==district);
+    });
+  }
+  for(const [i,{id,label,hint,district,start:[x,,z]}] of map.spots.entries()) {
     const pin=document.createElement('button'),row=document.createElement('button');
     pin.textContent=String(i+1);
     pin.title=label;
@@ -74,6 +84,13 @@ function showSpots(map) {
     text.textContent=label;
     detail.textContent=hint;
     row.append(number,text,detail);
+    if(district) {
+      pin.title=district+' · '+label;
+      // The entire map remains clickable. Hovering a pin reveals the
+      // corresponding local directory without starting a new session.
+      pin.addEventListener('pointerenter',()=>focusDistrict(district));
+      pin.addEventListener('focus',()=>focusDistrict(district));
+    }
     for(const button of [pin,row]) {
       button.type='button';
       destinationButton(button,map,id);
@@ -87,6 +104,17 @@ function showSpots(map) {
     pins.append(pin);
     rows.append(row);
   }
+  if(map.districts) {
+    for(const name of map.districts) {
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=name;
+      b.addEventListener('click',()=>focusDistrict(name));
+      districts.append(b);
+    }
+    const current=map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_LINE?.district;
+    focusDistrict(current||map.districts[0]);
+  }
 }
 
 export function pickDestination(maps,current,paused=false) {
@@ -97,7 +125,10 @@ export function pickDestination(maps,current,paused=false) {
   const last={};
   function select(map) {
     const free=!!map.spots;
-    last[free?'spots':'lines']=map;
+    last[category(map)]=map;
+    travelMenu.classList.toggle('world',!!map.districts);
+    districts.hidden=!map.districts;
+    parks.hidden=!!map.districts;
     for(const b of parks.children)b.setAttribute('aria-pressed',String(b.dataset.name===map.name));
     document.getElementById('travel-name').textContent=mapTitle(map.name);
     document.getElementById('travel-details').textContent=map.tagline;
@@ -110,13 +141,14 @@ export function pickDestination(maps,current,paused=false) {
     tip.textContent=paused
       ? 'Choosing a start reloads the park and saves it for R.'+
         (instant?' For instant travel here, resume and press Enter → Teleport.':'')
-      : free?'Pick a pin or a spot to start skating. Press P → Teleport to switch spots or R to restart.'
+      : map.districts?'Start at Skybreak and follow the gold route to the sea. Pick any pin to drop in. P → Teleport opens this map.'
+        : free?'Pick a pin or a spot to start skating. Press P → Teleport to switch spots or R to restart.'
         :'Choose Top for the full run or Midpoint for the lower jumps. Press P while skating to switch lines.';
   }
   function switchMode(mode) {
-    const group=catalog.filter(map=>map[mode]?.length).sort((a,b)=>Number(!!b.newPark)-Number(!!a.newPark));
+    const group=catalog.filter(map=>category(map)===mode).sort((a,b)=>Number(!!b.newPark)-Number(!!a.newPark));
     for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-    document.getElementById('travel-title').textContent=mode==='spots'?'Choose a spot':'Choose a jump line';
+    document.getElementById('travel-title').textContent=mode==='world'?'World map':mode==='spots'?'Choose a spot':'Choose a jump line';
     parks.replaceChildren(...group.map(map=>{
       const b=document.createElement('button');
       b.type='button';
@@ -129,11 +161,11 @@ export function pickDestination(maps,current,paused=false) {
   }
   for(const button of modes.children) {
     const mode=button.dataset.mode;
-    button.hidden=!catalog.some(map=>map[mode]?.length);
+    button.hidden=!catalog.some(map=>category(map)===mode);
     button.onclick=()=>switchMode(mode);
   }
-  switchMode(initial.spots?'spots':'lines');
+  switchMode(category(initial));
   travelMenu.showModal();
   travelMenu.scrollTop=0;
-  parks.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  (parks.hidden?districts:parks).querySelector('[aria-pressed=true]').focus({preventScroll:true});
 }

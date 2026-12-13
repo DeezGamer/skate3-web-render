@@ -10,6 +10,7 @@ import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
 import { dragonPeaks, sunsetKeys, rocketWorks, prismFalls } from './districts.mjs';
 import { crownMegaPark, civicSquare, freightHarbor, mirageResort } from './roam.mjs';
+import { skybreakCoast } from './coast.mjs';
 import { presets, makePreset } from '../../docs/park-presets.js';
 import { buildProject, lotOf } from '../../docs/park-model.js';
 import { deflateSync } from 'node:zlib';
@@ -30,6 +31,7 @@ const exportMap = (name, bytes, tagline, scene, fresh = false) => {
     item.preview = 'images/'+name+'.'+hash(shot).slice(0,10)+'.png';
     writeFileSync(join(out,item.preview),shot);
     if (fresh) item.newPark = true;
+    if (scene.districts) item.districts=scene.districts;
     if (scene.remix) {
       item.remix=true;
       writeFileSync(join(out,'images',name+'-template.png'),shot);
@@ -85,6 +87,7 @@ for(const [make,label,fresh] of [
   [civicSquare,'Courthouse stairs · Fountain grinds · Skywalk'],
   [freightHarbor,'Container roofs · Crane bridge · Dry dock'],
   [mirageResort,'Palm loop · Two empty pools · Wave boardwalk'],
+  [skybreakCoast,'2.4 × 2.4 km · 382 m descent · 25 spots',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);

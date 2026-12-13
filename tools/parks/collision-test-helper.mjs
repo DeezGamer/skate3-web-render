@@ -23,14 +23,17 @@ export function readCollision(bytes) {
   }
   // Intersect a vertical ray with the actual encoded collision triangles.
   // Take the highest face so a stray rail post can't pass as a clear start.
-  return (x,z)=>{
+  return (x,z,ceiling=Infinity)=>{
     let height=-Infinity;
     for(const [a,b,c] of bins.get(Math.floor(z)) || []) {
       const det=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);
       if(det>=-1e-7) continue;
       const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/det;
       const v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/det;
-      if(Math.min(u,v,1-u-v)>=-1e-5)height=Math.max(height,u*a[1]+v*b[1]+(1-u-v)*c[1]);
+      if(Math.min(u,v,1-u-v)>=-1e-5) {
+        const y=u*a[1]+v*b[1]+(1-u-v)*c[1];
+        if(y<=ceiling)height=Math.max(height,y);
+      }
     }
     return height;
   };

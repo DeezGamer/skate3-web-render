@@ -57,6 +57,7 @@ export function featureScene(bytes) {
 }
 
 const views={
+  SkybreakCoast:[[156,411,-1098],[-72,234,-638],80],
   MetroExchange:[[71,42,-80],[-6,3,6],84],
   PineRidge:[[-92,83,-94],[20,3,39],87],
   CarnivalPier:[[42,41,-51],[-18,6,45],86],
@@ -118,7 +119,7 @@ export function preview(name,scene,overhead=false) {
       const z=az*a+bz*b+cz*(1-a-b), i=y*w+x;
       if(z<=depth[i])continue;
       depth[i]=z;
-      const haze=overhead ? 0 : Math.min(.58,(scene.spots ? .000009 : .000041)/(z*z));
+      const haze=overhead ? 0 : Math.min(.58,(scene.districts ? .00000026 : scene.spots ? .000009 : .000041)/(z*z));
       for(let j=0;j<3;j++)pixels[3*i+j]=color[j]*(1-haze)+haze*[175,203,222][j];
     }
   }
