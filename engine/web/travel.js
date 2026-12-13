@@ -1,6 +1,7 @@
 // The only allowed destinations are authored starts from the built catalog.
 // A URL can pick one by ID, never supply coordinates or write arbitrary data.
-export const destinations = map => map?.spots || (map?.lines || []).flatMap(line => [
+export const destinations = map => map?.spots || (map?.lines || []).flatMap(line =>
+  line.stops ? line.stops.map(({id,label,start})=>({id,label:line.title+' · '+label,start})) : [
   {id:line.id, label:line.title+' · Top', start:line.upper.start},
   {id:line.id+'-mid', label:line.title+' · Midpoint', start:line.lower.start},
 ]);

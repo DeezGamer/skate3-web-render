@@ -2,6 +2,19 @@
 use serde::Deserialize;
 use std::path::Path;
 
+// UI events can arrive between physics ticks. Only enqueue here. The
+// regular travel system owns the player and performs the move on its tick.
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static RETURN_TO_START: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(js_name = returnToStart)]
+pub fn return_to_start() {
+    RETURN_TO_START.set(true);
+}
+
 #[derive(Clone, Deserialize)]
 pub(crate) struct Destination {
     pub id: String,
@@ -144,8 +157,28 @@ fn interact(
                     .find(|d| &d.id == id)
                     .and_then(|d| d.matrix)
                 {
-                    let _ = skater.travel_to(m);
+                    let initial = skater.travel_to(m);
+                    #[cfg(target_arch = "wasm32")]
+                    if initial.is_ok() {
+                        // An explicit starting destination takes priority
+                        // over the deck transform from the file header.
+                        skater.park_start = m;
+                    }
+                    if let Err(e) = initial {
+                        warn!("Initial travel: {e}");
+                    }
                 }
+            }
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    if RETURN_TO_START.replace(false) && !travel.open && !menu.open {
+        if skater.player_input.pending_teleport().is_some() {
+            RETURN_TO_START.set(true);
+        } else {
+            let target = skater.park_start;
+            if let Err(e) = skater.travel_to(target) {
+                warn!("Return to start: {e}");
             }
         }
     }

@@ -654,3 +654,5 @@ export function skybreakCoast() {
   vista(p);
   return p;
 }
+
+export { launch, tabletop, waves, spine, tunnel, gate, flag, pine, palm, curvedGrind, rail, turbine, tower, crane, circuit };

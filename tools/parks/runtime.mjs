@@ -1,8 +1,9 @@
-// Build-time integration with the existing WebGPU export. Never change the
-// installed WASM, the source asset bundle or a player's cached download.
+// Reassemble the compiled browser engine at publish time. The game still
+// fetches one WASM file and keys it by its uncompressed SHA-256 digest.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { mods } from '../../docs/mod-list.js';
 
 export function bindGameClock(source) {
@@ -12,7 +13,7 @@ export function bindGameClock(source) {
     ['getObject(arg0).now()', 'gameClock.now()'],
     ['getObject(arg0).requestAnimationFrame(getObject(arg1))', 'gameClock.request(getObject(arg0), getObject(arg1))'],
     ['getObject(arg0).cancelAnimationFrame(arg1)', 'gameClock.cancel(arg1)'],
-    // R now restarts a run. Expose Y as the old right bumper to winit.
+    // R teleports to the start. Expose Y as the old right bumper to winit.
     ['getObject(arg1).code;', "(getObject(arg1).code === 'KeyY' ? 'KeyR' : getObject(arg1).code);"],
   ]) {
     if (source.split(original).length !== 2) throw Error('Unexpected engine binding for ' + original);
@@ -88,7 +89,17 @@ export function buildTuning(bytes, core) {
   return {hash:core.hash, changes};
 }
 
+export function unpackEngine(manifest) {
+  const parts=['00','01','02','03'].map(n=>
+    readFileSync(new URL('../../engine/web-runtime/skate3rust.wasm.gz.'+n,import.meta.url)));
+  const wasm=gunzipSync(Buffer.concat(parts));
+  const hash=createHash('sha256').update(wasm).digest('hex').slice(0,16);
+  if (hash!==manifest.hash || wasm.length!==manifest.size) throw Error('Web engine does not match pack.json');
+  return wasm;
+}
+
 export function prepareRuntime(out, pack) {
+  writeFileSync(join(out,'skate3rust_bg.wasm'),unpackEngine(pack.engine));
   const source = join(out,'skate3rust.js');
   const glue = bindGameClock(readFileSync(source,'utf8'));
   const parts = pack.core.parts.map(file => readFileSync(join(out,file)));

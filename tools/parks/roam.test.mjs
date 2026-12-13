@@ -19,7 +19,7 @@ const near=(a,b,message)=>assert.ok(Math.abs(a-b)<.001,message+' got '+a+' inste
 
 test('free skate and jump line catalogs can share the travel menu',()=>{
   assert.deepEqual(parks.map(m=>m.name),Object.keys(pools));
-  assert.equal(pack.maps.filter(m=>m.lines).length,4);
+  assert.equal(pack.maps.filter(m=>m.lines).length,6);
   assert.ok(pack.maps.some(m=>m.name==='MegaPark'));
   const core=Buffer.concat(pack.core.parts.map(read));
   const {offset,size}=pack.travel;

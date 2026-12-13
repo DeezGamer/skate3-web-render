@@ -1,5 +1,5 @@
 // Run from the repository root after preparing the normal web pack.
-// The build only touches the publish directory. No changes to core.pack or WASM.
+// The build only touches the publish directory. No changes to core.pack.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,6 +10,8 @@ import { cloudbreaker, glacierRun, tidalLoop, voltageCity } from './mega.mjs';
 import { emberCrater, hangarEleven, marketSteps, orbitStation } from './bonus.mjs';
 import { dragonPeaks, sunsetKeys, rocketWorks, prismFalls } from './districts.mjs';
 import { crownMegaPark, civicSquare, freightHarbor, mirageResort } from './roam.mjs';
+import { atlasMegaPark, neonDivide } from './endurance.mjs';
+import { sunstoneMesa } from './mesa.mjs';
 import { skybreakCoast } from './coast.mjs';
 import { presets, makePreset } from '../../docs/park-presets.js';
 import { buildProject, lotOf } from '../../docs/park-model.js';
@@ -36,6 +38,7 @@ const exportMap = (name, bytes, tagline, scene, fresh = false) => {
       item.remix=true;
       writeFileSync(join(out,'images',name+'-template.png'),shot);
     }
+    if (scene.marathon) item.marathon=scene.marathon;
     if (scene.lines) item.lines=scene.lines;
     if (scene.spots) {
       const plan=preview(name,scene,true);
@@ -87,7 +90,10 @@ for(const [make,label,fresh] of [
   [civicSquare,'Courthouse stairs · Fountain grinds · Skywalk'],
   [freightHarbor,'Container roofs · Crane bridge · Dry dock'],
   [mirageResort,'Palm loop · Two empty pools · Wave boardwalk'],
-  [skybreakCoast,'2.4 × 2.4 km · 382 m descent · 25 spots',true],
+  [skybreakCoast,'2.4 × 2.4 km · 382 m descent · 25 spots'],
+  [atlasMegaPark,'12 km · 1,612 m drop · Four lines and twin side valleys',true],
+  [neonDivide,'8 km · 1,100 m drop · Neon halfpipes and rooftop rails',true],
+  [sunstoneMesa,'3 × 3 km · Canyon plazas · 25 spots',true],
 ]) {
   const park=make();
   exportMap(park.name,park.encode(),label,park,fresh);
@@ -97,7 +103,7 @@ for(const [name,{tagline}] of Object.entries(presets)) {
   const {project,spots}=makePreset(name);
   const park=buildProject(project),{x,z}=lotOf(project);
   Object.assign(park,{name,spots,bounds:[-x,x,-z,z],remix:true});
-  exportMap(name,park.encode(bytes=>deflateSync(bytes,{level:9})),tagline,park,true);
+  exportMap(name,park.encode(bytes=>deflateSync(bytes,{level:9})),tagline,park);
 }
 
 // Fetch only the original author's pinned Blender Feature Park, never an

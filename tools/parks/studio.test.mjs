@@ -56,7 +56,7 @@ test('edge snapping works at an angle and deck stacking requires complete suppor
 
 for(const name of Object.keys(presets))test(name+' editor template matches the published park and opens independently',()=>{
   const entry=pack.maps.find(m=>m.name===name);
-  assert.ok(entry.remix&&entry.newPark);
+  assert.ok(entry.remix);
   const {project,spots}=makePreset(name);
   assert.ok(project.pieces.length>=30);
   const park=buildProject(project);

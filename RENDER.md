@@ -8,9 +8,11 @@ This repository hosts the unofficial Skate3Web browser build from Igu2012/skate3
 - Publish directory: `docs`
 - Blueprint: `render.yaml`
 
-The build uses Node.js 22.7+ and curl, with no npm dependencies. It keeps the prebuilt runtime, fixes the original Mega Park spawn, generates 28 original courses, and adapts the pinned upstream Feature Park for the browser. It writes previews, overhead maps, validated physics offsets, travel destinations and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
+The build uses Node.js 22.7+ and curl, with no npm dependencies. It unpacks the browser engine, verifies its size and SHA-256 prefix, fixes the original Mega Park spawn, generates 31 original courses, and adapts the pinned upstream Feature Park for the browser. It writes previews, overhead maps, validated physics offsets, travel destinations and content hashes into the published catalog. See ATTRIBUTION.md for the sources.
 
 To build offline, supply the pinned original Feature Park as the second argument to `node tools/parks/build.mjs docs path/to/blender_bake_showcase.skate`. The script checks the source digest in either mode.
+
+The engine build uses the Rust source under `engine/` and wasm-bindgen 0.2.127. To regenerate it, run `cargo build -p skate-game --bin skate3rust --profile web --target wasm32-unknown-unknown --no-default-features --locked` in that directory. Run `wasm-bindgen --target web --no-typescript --out-dir ../docs --out-name skate3rust target/wasm32-unknown-unknown/web/skate3rust.wasm` there. From the repository root, run `gzip -5c docs/skate3rust_bg.wasm | split -b 3145728 -d - engine/web-runtime/skate3rust.wasm.gz.` and update the engine size and first 16 SHA-256 characters in `docs/pack.json`. The build currently expects four chunks. Run the park build before serving the site.
 
 ## Playing
 Use a desktop browser with WebGPU and an available graphics adapter. Choose a park and select **Start skating**. A keyboard or gamepad is required. Initial loading downloads approximately 155.6 MB for Start Park, including the shared game files.
@@ -18,7 +20,7 @@ Use a desktop browser with WebGPU and an available graphics adapter. Choose a pa
 - **WASD** steers and the **arrow keys** control trick flicks.
 - **Space** pushes. **E**, **Left Shift** and **F** correspond to B, X and Y.
 - **Z** and **C** operate the triggers. **Q** and **Y** operate the bumpers.
-- **R** or the top-right **Restart** button reloads the current park at its start. The loader reuses cached files where available.
+- **R** or **Back to start** teleports your skater to the selected start, keeping the loaded world, mods and session in place.
 - **P** or **Escape** opens the session menu. **Enter** opens engine settings.
 - **T** toggles Slow Motion at the selected speed in solo play.
 
@@ -26,11 +28,22 @@ Open **Mods** before skating or pause during a solo run. Select a preset or adju
 
 The park dropdown also offers **Open .skate file** in solo play. It reads a compatible SKATE14 or SKATE15 park locally. Console DLC packages are unsupported.
 
+## Long mega parks
+
+- **Atlas Mega Park** spans 12 km with a 1,612 m descent and 191 jumps across four lines. Pick **Altitude** for big air, **Switchback** for slaloms, **Rim Runner** for halfpipes or **Iron Trail** for grinds. You can also branch out into either side valley. The starts are at the top and 3, 6 and 9 km.
+- **Neon Divide** spans 8 km with a 1,100 m descent through a night skyline. Its four lines offer 128 jumps. Start at the top or at 2, 4 or 6 km.
+
+Select **Pick a line** on the park card or use **P → Teleport → Jump lines**. Each button shows the remaining jump count for that line. Ride across a shared flat deck every kilometre to switch lines without loading another park. Press **R** to return to your chosen marker.
+
+## Sunstone Mesa
+
+The 3 km × 3 km world includes 25 starts. Explore the high rim, wind farm, old town, quarry and oasis. Start at **Sun Gate** for the 96 m roll-in or select **The Chute** to ride the 120 m full pipe.
+
 ## Skybreak Coast
 
-Open **Skybreak Coast** from the featured parks and choose **Start skating** for the 382 m summit. Follow the gold markings down the 2.28 km main route and turn onto a side avenue to explore. The five terraces share one continuous 2.4 km × 2.4 km map. Each has five starts.
+Open **Skybreak Coast** from the park list and choose **Start skating** for the 382 m summit. Follow the gold markings down the 2.28 km main route and turn onto a side avenue to explore. The five terraces share one continuous 2.4 km × 2.4 km map. Each has five starts.
 
-Use **World map** before dropping in or **P → Teleport → World** during a run. Select a district or hover over a pin to see its spot names. **R** reloads the selected start. For instant travel on the same map, open **Enter → Teleport**. Skybreak Coast is a built-in world beyond the dimensions of the map maker.
+Use **World map** before dropping in or **P → Teleport → World** during a run. Select a district or hover over a pin to see its spot names. **R** teleports you back to the selected start. For instant travel on the same map, open **Enter → Teleport**. Skybreak Coast is a built-in world beyond the dimensions of the map maker.
 
 ## Free skate and jump parks
 
@@ -38,7 +51,7 @@ Choose **Park map** for a top-down view of Metro Exchange, Pine Ridge, Carnival 
 
 Dragon Peaks, Sunset Keys, Rocket Works and Prism Falls each have four jump lines. On park select choose **Pick a line** and start from the top or the halfway deck. The chart shows elevation and the dot marks the midpoint. The jump counts cover the distance remaining from each start.
 
-During a run press **P** and select **Teleport**. Choose **World** for Skybreak Coast, **Free skate** for 48 spots, or **Jump lines** for 32 starts. Choosing one reloads the park, keeps saved settings and sets the **R** restart point. Press **Enter** and choose **Teleport** in the engine menu for instant travel inside the current park. This leaves the restart point unchanged.
+During a run press **P** and select **Teleport**. Choose **World** for 50 starts, **Free skate** for 48 spots, or **Jump lines** for 64 starts. Choosing a different start loads that park, keeps saved settings and sets the **R** destination. Choosing your current start teleports you directly. Press **Enter** and choose **Teleport** in the engine menu for instant travel inside the current park. This leaves your chosen start unchanged.
 
 The loader applies the spawn and the current park's destinations to in-memory session copies. The original downloads stay cached. After preparing a build, run `node --test tools/parks/test.mjs tools/parks/*.test.mjs`. Set `PARK_PACK_DIR` to test a different publish directory.
 

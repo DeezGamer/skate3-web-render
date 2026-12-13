@@ -1,7 +1,7 @@
 import { mapPhoto, mapPreview, mapTitle } from './map-art.js';
 import { listProjects, readProject, skateUrl, spawnCheck } from './park-model.js?v=studio1';
 import { createView } from './park-view.js?v=studio1';
-import { pickDestination, travelMenu } from './travel-menu.js?v=coast1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=return1';
 
 const screen = document.getElementById('menu-screen');
 const slide = document.getElementById('map-slide');
@@ -44,7 +44,7 @@ function render() {
   slide.innerHTML = `
     <div class="preview-frame">
       ${image}
-      ${map.districts ? '<span class="new-flag">Open world</span>' : map.spots ? '<span class="new-flag">Free skate</span>' : map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
+      ${map.districts ? '<span class="new-flag">Open world</span>' : map.spots ? '<span class="new-flag">Free skate</span>' : map.marathon ? '<span class="new-flag">Mega park</span>' : map.lines ? '<span class="new-flag">4 jump lines</span>' : map.custom ? '<span class="new-flag">My park</span>' : ''}
     </div>
     <div class="park-details">
       <div class="park-description">
@@ -146,7 +146,7 @@ async function initializeMenu() {
   if (hasSelectedMap()) { screen.hidden = true; return; }
   screen.hidden = false;
   try {
-    const response = await fetch('./pack.json?v=coast1', { cache: 'no-cache' });
+    const response = await fetch('./pack.json?v=return1', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`pack.json: HTTP ${response.status}`);
     const pack = await response.json();
     maps = pack.maps ?? [];

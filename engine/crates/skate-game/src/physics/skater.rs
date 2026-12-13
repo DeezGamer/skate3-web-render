@@ -27,6 +27,10 @@ use std::path::Path;
 
 #[derive(Resource)]
 pub(crate) struct SkaterRuntime {
+    // Captured once, after spawn correction and the room's player offset.
+    // Session markers and ordinary bail recovery have separate checkpoints.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) park_start: [[f32; 4]; 4],
     pub scoring: crate::scoring_runtime::Runtime,
     pub climbing: super::climbing::Runtime,
     /// Completed physical pose in native animation space, read by rendering.
@@ -225,6 +229,8 @@ impl SkaterRuntime {
             initial_targets.following_com,
         ];
         Ok(Self {
+            #[cfg(target_arch = "wasm32")]
+            park_start: spawn,
             respawn,
             scoring: crate::scoring_runtime::Runtime::load(&data)?,
             climbing: super::climbing::Runtime::load(

@@ -2,7 +2,7 @@ import { gameClock } from './game-clock.js?v=tune1';
 import { mods, presets } from './mod-list.js?v=tune1';
 import { defaults, inPark, online, saveMods, settings } from './mods.js?v=tune1';
 import { mapTitle } from './map-art.js';
-import { pickDestination, travelMenu } from './travel-menu.js?v=coast1';
+import { pickDestination, travelMenu } from './travel-menu.js?v=return1';
 
 const toolbar = document.getElementById('game-controls');
 const fullscreenButton = document.getElementById('fullscreen-button');
@@ -143,20 +143,22 @@ function updateDraft() {
     : !ready ? 'Pick a preset or drag any slider to turn it on. Your settings carry over between parks.'
     : changed ? reload ? 'Physics changes restart this park. Resume discards edits.'
       : 'Apply these settings without restarting. Resume discards edits.'
-    : globalThis.SKATE_MOD_WARNING || 'R restarts · T toggles slow motion · Y is right bumper · Enter opens settings';
+    : globalThis.SKATE_MOD_WARNING || 'R returns to start · T toggles slow motion · Y is right bumper · Enter opens settings';
 }
 function applyLiveMods() {
   if (!ready || online) return;
   gameClock.setRate(settings.time.on ? settings.time.value/100 : 1);
   canvas.style.filter = settings.color.on ? 'saturate(' + settings.color.value + '%)' : '';
 }
-function restartPark() {
-  if (!ready || restart.disabled) return;
-  restart.disabled = true;
-  showNotice('Restarting this park…');
-  // Keep the complete park URL, including custom IDs, rooms and mod overrides.
-  // The loader reuses the cached engine, pack and level by content hash.
-  location.reload();
+function returnToStart() {
+  if (!ready || !inPark || restart.disabled) return;
+  if (dialog.open) closeMenu();
+  focusGame();
+  if (typeof globalThis.SKATE_RETURN_TO_START !== 'function') {
+    showNotice('Teleport unavailable. Refresh once to load the updated game.');
+    return;
+  }
+  globalThis.SKATE_RETURN_TO_START();
 }
 
 function setPaused(value) {
@@ -206,8 +208,9 @@ window.addEventListener('skate-ready', () => {
 pauseButton.addEventListener('click', openMenu);
 resume.addEventListener('click', closeMenu);
 document.getElementById('dismiss-menu').addEventListener('click', closeMenu);
-restart.addEventListener('click', restartPark);
-document.getElementById('restart-park').addEventListener('click', restartPark);
+window.addEventListener('skate-return', returnToStart);
+restart.addEventListener('click', returnToStart);
+document.getElementById('restart-park').addEventListener('click', returnToStart);
 document.getElementById('edit-park').addEventListener('click', () => {
   if (globalThis.SKATE_CUSTOM) location.assign('./maker.html?v=studio1&id=' + globalThis.SKATE_CUSTOM.id);
   else if(!online&&globalThis.SKATE_TRAVEL_PARKS?.some(p=>p.name===globalThis.SKATE_MAP_NAME&&p.remix))
@@ -225,7 +228,13 @@ save.addEventListener('click', () => {
   const draft = readDraft();
   const reload = ready && needsRestart(draft);
   saveMods(draft);
-  if (reload) return restartPark();
+  // Physics settings are baked into the session's asset pack at startup.
+  if (reload) {
+    restart.disabled = true;
+    showNotice('Applying physics…');
+    location.reload();
+    return;
+  }
   applyLiveMods();
   closeMenu();
 });
@@ -251,7 +260,7 @@ function shortcut(event) {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.type !== 'keydown' || event.repeat) return;
-    if (r) return restartPark();
+    if (r) return returnToStart();
     const time = {...settings.time,on:!settings.time.on};
     saveMods({...settings,time});
     applyLiveMods();

@@ -4,7 +4,7 @@
 // skatemods.com (?smap=<id>), any .skate URL (?mapurl=) or a local file.
 import { DEFAULT_RELAY, joinRoom, listRooms, newRoomCode, relayUp, validRoom } from './net.js';
 import { mapTitle } from './map-art.js';
-import { destinations, setLineStart, addTravelStops } from './travel.js?v=roam1';
+import { destinations, setLineStart, addTravelStops } from './travel.js?v=return1';
 import { gameClock } from './game-clock.js?v=tune1';
 import { tuneSession } from './mods.js?v=tune1';
 import { localId, readProject, buildProject } from './park-model.js?v=studio1';
@@ -430,7 +430,7 @@ async function main() {
   try { adapter = await navigator.gpu.requestAdapter(); }
   catch (e) { throw new Error(`WebGPU adapter request failed: ${e.message || e}`); }
   if (!adapter) throw new Error('WebGPU is available, but no graphics adapter was found.');
-  const pack = await (await fetch('./pack.json?v=coast1', { cache: 'no-cache' })).json();
+  const pack = await (await fetch('./pack.json?v=return1', { cache: 'no-cache' })).json();
   const cache = await openCache();
   const builtIn = new Set(['__test', ...pack.maps.map((m) => m.name)]);
   // A community map, a URL or a local file; null for the pack's own maps.
@@ -487,7 +487,7 @@ async function main() {
     cachedParts(cache, key('core', pack.core.hash), pack.core.parts, pack.core.size, tick),
     map ? cachedParts(cache, key(`map-${map.name}`, map.hash), map.parts, map.size, tick)
       : external ? fetchMap(external, cache, tick, (n) => { total += n - external.size; external.size = n; updateProgress(); }) : Promise.resolve(null),
-    engine ? cachedParts(cache, key('engine', engine.hash), ['skate3rust_bg.wasm'], engine.size, tick) : Promise.resolve(null),
+    engine ? cachedParts(cache, key('engine', engine.hash), ['skate3rust_bg.wasm?v='+engine.hash], engine.size, tick) : Promise.resolve(null),
   ]);
   pruneCache(cache, keep);
   try {
@@ -553,7 +553,7 @@ async function main() {
   }
 
   status('Starting engine (decoding map, compiling shaders)...');
-  const { default: init } = await import('./skate3rust.js?v=tune1');
+  const { default: init, returnToStart } = await import('./skate3rust.js?v=return1');
   try {
     const running = init(wasmBytes ? { module_or_path: wasmBytes } : undefined);
     wasmBytes = null;
@@ -567,6 +567,7 @@ async function main() {
   // main() has loaded everything synchronously; the render loop is running.
   overlay.hidden = true;
   document.getElementById('bevy').focus();
+  globalThis.SKATE_RETURN_TO_START = returnToStart;
   globalThis.SKATE_GAME_READY = true;
   window.dispatchEvent(new Event('skate-ready'));
   reportGameHub('ready');

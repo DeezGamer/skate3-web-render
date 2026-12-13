@@ -1,5 +1,5 @@
 import { mapTitle } from './map-art.js';
-import { lineURL } from './travel.js?v=roam1';
+import { lineURL } from './travel.js?v=return1';
 
 export const travelMenu=document.getElementById('travel-menu');
 const parks=document.getElementById('travel-parks');
@@ -27,14 +27,18 @@ function drawProfile(svg,profile) {
 }
 
 function destinationButton(button,map,id) {
-  if(map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_LINE?.id===id) {
+  const current=map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_LINE?.id===id;
+  if(current) {
     button.setAttribute('aria-current','true');
-    button.title='Restart from here';
+    button.title='Teleport back to this start (R)';
   }
   button.addEventListener('click',()=>{
-    const href=lineURL(location.href,map,id);
-    if(href===location.href)location.reload();
-    else location.assign(href);
+    if(current) {
+      travelMenu.close();
+      window.dispatchEvent(new Event('skate-return'));
+      return;
+    }
+    location.assign(lineURL(location.href,map,id));
   });
 }
 
@@ -44,15 +48,21 @@ function lineRow(map,line,index) {
   row.querySelector('strong').textContent='0'+(index+1)+'  '+line.title;
   row.querySelector('small').textContent=line.hint;
   drawProfile(row.querySelector('svg'),line.profile);
-  const count=line.upper.jumps+line.lower.jumps;
-  const targets=[[line.id,'Top',count],[line.id+'-mid','Midpoint',line.lower.jumps]];
-  row.querySelectorAll('button').forEach((button,i)=>{
-    const [id,position,n]=targets[i];
-    button.setAttribute('aria-label',line.title+' from '+position.toLowerCase()+' · '+n+' jumps');
-    button.title='Start on '+(i?line.lower.style:line.upper.style).toLowerCase()+' terrain';
-    button.querySelector('span').textContent=n+' jumps';
+  const targets=line.stops || [
+    {id:line.id,label:'Top',jumps:line.upper.jumps+line.lower.jumps},
+    {id:line.id+'-mid',label:'Midpoint',jumps:line.lower.jumps},
+  ];
+  const actions=row.querySelector('.line-actions');
+  const template=actions.firstElementChild;
+  actions.replaceChildren(...targets.map(({id,label,jumps},i)=>{
+    const button=template.cloneNode(true);
+    button.firstChild.textContent=label+' ';
+    button.setAttribute('aria-label',line.title+' from '+label.toLowerCase()+' · '+jumps+' jumps');
+    button.title=line.stops?line.title+' · '+label:'Start on '+(i?line.lower.style:line.upper.style).toLowerCase()+' terrain';
+    button.querySelector('span').textContent=jumps+' jumps';
     destinationButton(button,map,id);
-  });
+    return button;
+  }));
   return row;
 }
 
@@ -127,8 +137,10 @@ export function pickDestination(maps,current,paused=false) {
     const free=!!map.spots;
     last[category(map)]=map;
     travelMenu.classList.toggle('world',!!map.districts);
+    travelMenu.classList.toggle('marathon',!!map.marathon);
+    parks.classList.toggle('line-parks',!!map.lines);
     districts.hidden=!map.districts;
-    parks.hidden=!!map.districts;
+    parks.hidden=parks.children.length===1;
     for(const b of parks.children)b.setAttribute('aria-pressed',String(b.dataset.name===map.name));
     document.getElementById('travel-name').textContent=mapTitle(map.name);
     document.getElementById('travel-details').textContent=map.tagline;
@@ -139,10 +151,11 @@ export function pickDestination(maps,current,paused=false) {
     else list.replaceChildren(...map.lines.map((line,i)=>lineRow(map,line,i)));
     const instant=paused && map.name===globalThis.SKATE_MAP_NAME && globalThis.SKATE_NATIVE_TRAVEL;
     tip.textContent=paused
-      ? 'Choosing a start reloads the park and saves it for R.'+
-        (instant?' For instant travel here, resume and press Enter → Teleport.':'')
-      : map.districts?'Start at Skybreak and follow the gold route to the sea. Pick any pin to drop in. P → Teleport opens this map.'
-        : free?'Pick a pin or a spot to start skating. Press P → Teleport to switch spots or R to restart.'
+      ? 'R instantly returns you to your start. Picking a different start loads it for your next run.'+
+        (instant?' Use Enter → Teleport for instant travel here.':'')
+      : map.districts?'Pick a district or a numbered pin to drop in. P → Teleport opens the map. R takes you back to your start.'
+        : free?'Pick a pin or a spot to start skating. Press P → Teleport to switch spots or R to return to your start.'
+        :map.marathon?'Choose a line and a kilometre marker. Switch lines at each flat deck. R returns to your chosen marker.'
         :'Choose Top for the full run or Midpoint for the lower jumps. Press P while skating to switch lines.';
   }
   function switchMode(mode) {

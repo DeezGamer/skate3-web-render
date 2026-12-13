@@ -325,7 +325,9 @@
 #new-parks button.world-park { border-color:#fac84d; color:#ffe7a5; }
 #new-parks button.world-park[aria-pressed=true] { background:#ffd465; color:#182d3e; }
 #travel-menu.world { width:min(786px,calc(100vw - 26px)); }
-.world #travel-overview { margin-top:15px; }
+.world #travel-parks { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.world #travel-parks button { white-space:normal; }
+.world #travel-overview { margin-top:10px; }
 .world #travel-spots { grid-template-columns:1.18fr 1fr; }
 #travel-districts { display:flex; flex-wrap:wrap; gap:6px; margin-top:13px; }
 #travel-districts button { padding:9px 7px; flex:1; }
@@ -345,5 +347,16 @@
   #travel-districts button { padding:7px 6px; font-size:12px; }
   #travel-mode button { padding:9px 5px; font-size:12px; }
   .world #spot-pins button { width:26px; height:26px; font-size:12px; }
-  #new-parks button.world-park { width:92%; }
+
+}
+
+#travel-menu.marathon { width:min(850px,calc(100vw - 26px)); }
+@media(min-width:691px) {
+  #travel-parks.line-parks { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .marathon .line-row { grid-template-columns:minmax(155px,1fr) minmax(80px,128px) minmax(286px,40%); gap:12px; }
+  .marathon .line-actions { grid-template-columns:repeat(4,1fr); gap:5px; }
+  .marathon .line-actions button { font-size:12px; }
+}
+@media(max-width:420px) {
+  #travel-parks button { white-space:normal; }
 }

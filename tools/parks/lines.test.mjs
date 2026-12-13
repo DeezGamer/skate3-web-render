@@ -10,10 +10,10 @@ import * as districts from './districts.mjs';
 
 const root=process.env.PARK_PACK_DIR || 'docs';
 const pack=JSON.parse(readFileSync(join(root,'pack.json'),'utf8'));
-const big=pack.maps.filter(map=>map.lines);
+const big=pack.maps.filter(map=>map.lines&&!map.marathon);
 const bytesFor=map=>readFileSync(join(root,map.parts[0]));
 
-test('published manifest has all 16 lines and distinct travel destinations',()=>{
+test('four two-deck parks have 16 lines and distinct travel destinations',()=>{
   assert.equal(big.length,4,'Run the park build before the travel tests');
   assert.equal(big.length,Object.keys(districts).length);
   assert.equal(new Set(big.flatMap(m=>m.lines.map(l=>l.title))).size,16);

@@ -25,12 +25,12 @@ const styles = {
 // From the flat entry, roll down a cosine transition, then join parabolic
 // takeoffs to solid tables with curved landings. A rider can roll the whole
 // line without jumping. Deterministic spacing gives each run its own rhythm.
-function section(origin,height,base,distance,type,count,seed) {
+function section(origin,height,base,distance,type,count,seed,long=false) {
   const style=styles[type], fall=height-base;
   const rows=[], jumps=[];
-  const rollStart=origin+28;
+  const rollStart=origin+(long?42:28);
   const rollEnd=rollStart+Math.max(fall*style.drop*2.02,distance*(.18+.014*(seed%4)));
-  const finish=origin+distance-13;
+  const finish=origin+distance-(long?31:13);
   function add(z,y,part,flare=0,side=0) {
     const phase=clamp((z-rollStart)/(finish-rollStart));
     const turn=phase*Math.PI*(type==='slalom'?4:2)+(seed%2)*Math.PI;
@@ -41,7 +41,10 @@ function section(origin,height,base,distance,type,count,seed) {
   }
   function curve(to,end,shape,part,side=0) {
     const {z,y}=rows.at(-1);
-    const n=Math.max(10,Math.ceil((to-z)/2.1));
+    // Keep tight sampling at lips. On long descents, scale with the
+    // radius of curvature so distant sections stay inexpensive to load.
+    const step=long && part!=='launch'?Math.max(2.1,(to-z)/19):2.1;
+    const n=Math.max(10,Math.ceil((to-z)/step));
     for(let i=1;i<=n;i++) {
       const t=i/n,k=shape(t);
       const flare=part==='launch'?k:part==='landing'?1-k:0;
@@ -60,7 +63,7 @@ function section(origin,height,base,distance,type,count,seed) {
     const end=i===count-1?finish:first.z+span;
     const floor=i===count-1?base:height-fall*(style.drop+(1-style.drop)*t);
     const approach=span*(type==='rail'?.22:.15);
-    const length=Math.min(27,span*(type==='double' && i%2===0?.162:.205));
+    const length=Math.min(long && type==='mega'?39:27,span*(type==='double' && i%2===0?.162:.205));
     const pitch=style.pitch*(.94+.09*Math.sin((seed+1)*1.4+i*2.5));
     const lip=first.z+approach+length;
     const rise=length*pitch/2, crest=first.y+rise;
@@ -135,7 +138,7 @@ function ride(p,x,course,paint,mat) {
   for(const [a,b,side] of runs) {
     for(const s of style.rail===2?sides:[side]) {
       const pts=rows.slice(a,b+1).map(r=>[x+s*Math.max(4.8,7.4+s*r.bend),r.y+.74,r.z]);
-      ribbonRail(p,pts,paint);
+      ribbonRail(p,pts,paint,true,p.marathon?7:3);
     }
   }
   if(type==='vert') {
@@ -147,7 +150,7 @@ function ride(p,x,course,paint,mat) {
   return edges;
 }
 
-function ribbonRail(p,pts,paint,posts=true) {
+function ribbonRail(p,pts,paint,posts=true,minSpacing=3) {
   p.grind(pts);
   let lastPost=-Infinity;
   for(let i=1;i<pts.length;i++) {
@@ -161,7 +164,7 @@ function ribbonRail(p,pts,paint,posts=true) {
     const n=Math.ceil((w-z)/4);
     for(let k=0;k<n;k++) {
       const t=(k+.5)/n, d=z+(w-z)*t;
-      if(d-lastPost<3 && i<pts.length-1)continue;
+      if(d-lastPost<minSpacing && i<pts.length-1)continue;
       const a=x+(u-x)*t,h=y+(v-y)*t;
       p.box('graphite',a-.04,a+.04,d-.04,d+.04,h-.74,h-.11);
       lastPost=d;
@@ -295,3 +298,6 @@ export function district(spec) {
   environment(p,half,summit,mid);
   return p;
 }
+
+// Marathon courses join these surfaces at shared flat decks.
+export { section, ride, connect, markersAt, fence, centers, markers, finishPark };
